@@ -862,30 +862,50 @@
 	      (progn ,@body)
 	   (cg3-applicator-free ,APPLICATOR))))))
 
-(defun cg3-parse-sentence (applicator token-list FUN)
+(defun cg3-parse-sentence (applicator token-list FUN &key (format :cg3))
   (let ((sentence (cg3-sentence-new applicator)))
     (unwind-protect
 	 (progn
 	   (loop
 	      for token in token-list
 	      do
-	      (destructuring-bind (word lemmas features) token
-		(let ((lemmas (u:split lemmas #\¦ nil nil t))
-		      (features (u:split features #\¦ nil nil t)))
-		  (let ((cohort (cg3-cohort-create sentence))
-			(tag (cg3-tag-create-u8 applicator (format nil "\"<~a>\"" word))))
-		    (cg3-cohort-setwordform cohort tag)
-		    (loop for l in lemmas for f in features
-		       for i from 0
-		       do (let ((reading (cg3-reading-create cohort))
-				(tag (cg3-tag-create-u8 applicator (format nil "\"~a\"" l))))
-			    (cg3-reading-addtag reading tag)
-			    (dolist (tag (u:split f #\space nil nil t))
-			      (let ((tag (cg3-tag-create-u8 applicator tag)))
-				(cg3-reading-addtag reading tag)))
-			    (cg3-cohort-addreading cohort reading)))
-		    (cg3-sentence-addcohort sentence cohort)))))
-	     
+	         (ecase format
+                   (:cg3
+                    (destructuring-bind (word lemmas features) token
+		      (let ((lemmas (u:split lemmas #\¦ nil nil t))
+		            (features (u:split features #\¦ nil nil t))
+		            (cohort (cg3-cohort-create sentence))
+			    (tag (cg3-tag-create-u8 applicator (format nil "\"<~a>\"" word))))
+		        (cg3-cohort-setwordform cohort tag)
+		        (loop for l in lemmas for f in features
+		              for i from 0
+		              do (let ((reading (cg3-reading-create cohort))
+				       (tag (cg3-tag-create-u8 applicator (format nil "\"~a\"" l))))
+			           (cg3-reading-addtag reading tag)
+			           (dolist (tag (u:split f #\space nil nil t))
+			             (let ((tag (cg3-tag-create-u8 applicator tag)))
+				       (cg3-reading-addtag reading tag)))
+			           (cg3-cohort-addreading cohort reading)))
+		        (cg3-sentence-addcohort sentence cohort))))
+                   (:list ;; (word ((lemma features . rest)*))
+                    (destructuring-bind (word lemmas+features) token
+		      ;;(let ((lemmas (u:split lemmas #\¦ nil nil t))
+		      ;;      (features (u:split features #\¦ nil nil t)))
+		      (let ((cohort (cg3-cohort-create sentence))
+			    (tag (cg3-tag-create-u8 applicator (format nil "\"<~a>\"" word))))
+		        (cg3-cohort-setwordform cohort tag)
+                        ;;(debug lemmas+features)
+		        (loop for (l f) in lemmas+features ;; lemmas for f in features
+		              for i from 0
+		              do (let ((reading (cg3-reading-create cohort))
+				       (tag (cg3-tag-create-u8 applicator (format nil "\"~a\"" l))))
+			           (cg3-reading-addtag reading tag)
+			           (dolist (tag (u:split f #\space nil nil t))
+			             (let ((tag (cg3-tag-create-u8 applicator tag)))
+				       (cg3-reading-addtag reading tag)))
+			           (cg3-cohort-addreading cohort reading)))
+		        (cg3-sentence-addcohort sentence cohort))))))
+	   
 	   (cg3-sentence-runrules applicator sentence)
 	   
 	   (loop for coh below (cg3-sentence-numcohorts sentence)
@@ -965,6 +985,5 @@
 		     (incf coh))))
 	(cg3-sentence-free sentence)
 	(cg3-applicator-free applicator)))))
-
 
 :eof
