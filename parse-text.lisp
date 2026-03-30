@@ -779,14 +779,18 @@
                       (:start-element
                        (st-json:jso "struct" (getf node :start-element)
                                     "type" "start-element"
+                                    "cpos" cpos
+                                    "translations" :null
                                     "atts" (or (getf node :atts) :null)))
                       (:end-element
                        (st-json:jso "struct" (getf node :end-element)
                                     "type" "end-element"
+                                    "cpos" cpos
                                     "atts" (or (getf node :atts) :null)))
                       (:empty-element
                        (st-json:jso "struct" (getf node :empty-element)
                                     "type" "empty-element"
+                                    "cpos" cpos
                                     "atts" (or (getf node :atts) :null)))))
                    (unless ignore-subtokens
                      (dolist (subtoken (getf node :subtokens))
