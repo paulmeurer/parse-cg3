@@ -32,7 +32,7 @@ STRICT-TAGS += 1 2 3 A Abbrev Abs Act Adv Advb Alpha Anim Anthr Aor
 	    IO:2 IO:2Pl IO:2Sg IO:3 IO:3Pl Imp Imperfective Impf Impv Impv-I
 	    Impv-II Indef Inst Int IntMark Interj Inv Iter Iter-II Iter-III
 	    IterImpf IterPerf IterPres L LV LastName Letter Loc Mann Meas Med
-	    MedAct MedPass Modal N NMod Neg NegPart NewPl Nom NonStand Nonhum
+	    MedAct MedPass Modal N NamePfx NMod Neg NegPart NewPl Nom NonStand Nonhum
 	    Num OV Old OldPl Opt Ord Org PP PP:გან PP:და PP:დამ PP:დამი PP:დან
 	    PP:დმი PP:ებრ PP:ებრივ PP:ვით PP:ზე PP:ზედ PP:თან PP:თვის PP:კე
 	    PP:კენ PP:მდე PP:მდი PP:მდინ PP:მდის PP:მებრ PP:მი PP:მო PP:ურთ
@@ -186,14 +186,20 @@ SET INDEF = (Pron SIndef) | (Pron Indef) ;
 
 LIST IndSp = Encl:IndSp1 Encl:IndSp2 Encl:IndSp3 ;
 
-om-SET PREP = ("<წინაშე>" Pp) | ("<შორის>" Pp) | ("<შემდგომად>" Pp)
-       	    | ("<ვიდრე>" Pp) | ("<მიერ>" Pp <Inst>) | ("<შემდგომად>" Pp)
-	    | ("<ნაცვლად>" Pp) | ("თანახმად") + Pp ;
+# check this list
+o-LIST PrepOnly = "შემდგომად" "ვიდრე" "შემდგომად"
+       	          "ნაცვლად" "თანახმად"
+                  "მსგავსად" "წიაღ" ;
+
+o-LIST PrepPostp = "წინაშე" "შორის" "მიერ" ;
+
+om-SET PREP = PrepOnly + Pp OR PrepPostp + Pp ;
+
 n-SET PREP = ("გარდა" Pp) | ("მიუხედავად" Pp) # | ("ვიდრე" Pp) ??
             | ("შემდგომ" Pp)
             | ("თანახმად") + Pp ;
 
-om-SET POSTP = Pp - PREP ;
+om-SET POSTP = Pp - PrepOnly ;
 n-SET POSTP = Pp ;
 
 SET PERSON = Hum | Anthr | Org ;
@@ -269,9 +275,10 @@ LIST IOHumV = "და-ბარებ[ა]/ბარ" ;
 SET SubCj = ("რომ") OR ("რომე") OR ("როგორც") + Sub OR ("რათა") OR ("თუ") + Sub OR ("ვაითუ") OR
             ("როცა") OR ("როდესაც") OR ("სანამ") OR ("თითქოს") OR ("თითქოსდა") OR ("თითქო") OR ("თუკი") OR
             ("რამდენადაც") OR ("რადგან") OR ("ვინაიდან") OR ("ვიდრე") OR ("თუმცა") + Cj OR ("თუმც") + Cj OR
+            ("რაჲთა") OR ("ვითარმედ") OR ("ვინაჲთგან") OR
             # ("სად") OR
             ("რაც") OR ("რაკი") OR ("რაკიღა") OR ("თუნდაც") + Cj OR ("თუნდა") + Cj OR ("თუნდ") + Cj OR
-            ("როს") + Cj OR
+            ("როს") + Cj OR ("რამეთუ") + Cj OR
             ("ვითომ") + Cj ;
 
 SET SCONJ = SubCj + Cj + Sub OR ("თუმცა") + Coord ; # თუმცა should be Sub?!
@@ -413,7 +420,7 @@ SET GenHead = Head + Gen ;
 LIST NomStem = ".*(ი|ა|ე|ო|უ|].*)"r ;
 SET bareStem = (*) - (".*(·ი|\\])"r) ;
 
-SET PronDem = Pron + Dem ;
+LIST PronDem = Pron Dem ;
 
 # ======== #
   SECTION  #
@@ -453,6 +460,8 @@ REMOVE <S-DO> - (<AuxTransHum>) IF (0 (<AuxTransHum>)) ;
 om-LIST TmesisEncl = Tm:მე Tm:ცა Tm:ღა Tm:ვე Tm:მცა Tm:ძი Tm:რე ; 
 
 om-REMOVE TmesisEncl IF (NOT 0 (<TmInfix>)) ;
+
+# Name
 
 # select name type coming from name@type
 SELECT (<Name>) IF (NOT 0 Punct) ;
@@ -844,6 +853,10 @@ SELECT ("გორ·ი") ;
 
 SELECT ("მანანა" FirstName) IF (1 LastName) ;
 
+SELECT ("დე" NamePfx) IF (1 LastName) ;
+
+REMOVE ("დე" NamePfx) ;
+
 # REMOVE ("რომელიმე" A) ; # prelim; remove from morph ??
 
 REMOVE ("*·სმ[ა]/ს") IF (0 ("სმენ[ა]/სმ")) ;
@@ -1085,6 +1098,8 @@ SELECT ("ხევ·ი") IF (-1 Prop + Gen) ;
 
 SELECT ("მისიან·ი") ;
 
+REMOVE ("ისრაჱლ·ი") ;
+
 REMOVE ("უბ[ა]ნ·ი") + Prop IF (-1 Prop + Gen) ;
 
 REMOVE ("და·ხევ[ა]/ხ[ევ]") + <S-DO> IF (-1 ("უკან")) ;
@@ -1141,6 +1156,12 @@ SELECT Elat IF (-1 ("<მით>")) ;
 SELECT ("ცოტა" A)
     IF (1 ("არ"))
        (2 ("<იყოს>")) ;
+
+# OG article
+
+o-SELECT Pron + Dem + $$CASE
+    IF (-1 N + $$CASE)
+       (NOT 0 V) ; # მისცა
 
 # Adv/Part disambiguation
 # ------------------------
@@ -1611,6 +1632,12 @@ n-SELECT Att + $$CASE - Qual
 n-SELECT Att + $$CASE + Qual
     IF (1 Coord)
        (2C Att + $$CASE + Qual) ;
+
+# LIST NQual = "მეფჱ" ;
+
+# იოსია მეთემან
+# o-SELECT N + Prop + $$CASE
+#    IF (1 NQual + $$CASE) ;
 
 # მე და ჩემს დას
 n-SELECT Pron + Pers + $$CASE
@@ -2611,7 +2638,7 @@ SELECT Anthr + $$CASE
     IF (-1 QUAL + $$CASE - nonAnthrQual)
        (NOT -1 ("და")) ;
 
-REMOVE QUAL
+n-REMOVE QUAL
     IF (1 Comma) ;
 
 SELECT Qual + $$CASE
@@ -2780,8 +2807,12 @@ REMOVE $$CASE + Att - Erg
 REMOVE Erg + Att
     IF (NEGATE 1* NAProp + Erg BARRIER ("და") OR V OR CLB) ;
 
-REMOVE Erg - Att
+n-REMOVE Erg - Att
     IF (1* NAProp + Erg - Att BARRIER ("და") OR V OR CLB) ;
+
+n-REMOVE Erg - Att
+    IF (1* NAProp + Erg - Att BARRIER ("და") OR V OR CLB)
+       (NOT 1 Qual + Erg) ;
 
 
 # Because of prev. rule we know that the reduced reading has a head.
@@ -2825,6 +2856,9 @@ n-SELECT N + $$CASE
        (NOT 0 A)
        (NOT 0 ("<და>"))
        (NOT 0 ("თავ·ი")) ;
+
+o-SELECT N + $$CASE
+    IF (1 Pron + Poss + $$CASE) ;
 
 n-SELECT ("<და>") + N
     IF (1 ("<და>")) ;
@@ -2942,6 +2976,7 @@ om-SELECT PERSON + Erg
 om-SELECT PERSON + Nom
     IF (0*C V - <S-DO-IO> + DO:Nom + DO:3Sg BARRIER CLB)
        (0C N)
+       (NOT 1 Qual)
        (NOT 0 OldPl) ;
 
 # გაქცეულთ გასძახა
@@ -3209,7 +3244,7 @@ SELECT Part + $$CASE + Att
     IF (1C NA + $$CASE - Part)
        (NOT 0 NPart) ;
 
-SELECT Part
+SELECT Part - Trunc - Encl:Q
     IF (0 Advb + Sg) # purposive
        (NOT 0 Adv)
        (NOT 0 Encl:IndSp3) ;
@@ -3623,7 +3658,7 @@ om-SELECT (Pron Pers Ben)
 
 # რომლისა ღირს ვარ
 o-SELECT Ben # or Dir?
-	 IF (0* ("ღირს·ი") LINK 1 AUX BARRIER CLB OR V) ;
+	 IF (0* ("ღირს·ი") BARRIER CLB OR V LINK 1 AUX) ;
 
 # remove 1/2 person arg reading if a 3rd person arg is found with appropriate case
 # Dangerous! Could be apposition, or Prl
@@ -3631,6 +3666,9 @@ o-SELECT Ben # or Dir?
 # REMOVE (V S:2Sg <S:Nom>) IF (0* Nom - Att BARRIER CLB) ;
 # REMOVE (V S:1Pl <S:Nom>) IF (0* Nom - Att BARRIER CLB) ;
 # REMOVE (V S:2Pl <S:Nom>) IF (0* Nom - Att BARRIER CLB) ;
+
+# ნუ შეუნდობთ მათ
+REMOVE S:1Sg OR S:1Pl IF (-1 Adv + Neg + Imp) ;
 
 # conjunct S agreement
 SELECT $$S:12 IF (-1* Cj LINK -1*C $$S:12 BARRIER CLB1) ;
@@ -3753,7 +3791,9 @@ SELECT (Pp <Gen>) - PREP IF (-1C N + Gen OR Pron + Pers + Dat) ;
 SELECT PREP + <Gen> IF (1 T:NPGen LINK 1 (N Gen)) ;
 SELECT PREP + <Gen> IF (1 (N Gen)) ;
 SELECT Gen IF (-1 PREP + <Gen>) ;
-SELECT N + Gen IF (-1 T:NPGen LINK -1 PREP + <Gen>) ;
+n-SELECT N + Gen IF (-1 T:NPGen LINK -1 PREP + <Gen>) ;
+
+o-SELECT N + $$CASE IF (-1 Coord LINK -1* N + $$CASE BARRIER N) ;
 
 SELECT (Pp <Dat>) - PREP IF (-1 (N Dat)) ;
 SELECT PREP + <Dat> IF (1 T:NPGen LINK 1 (N Dat)) ;
@@ -3972,10 +4012,15 @@ n-SELECT ("რ[ა]") + Pron + Rel
        (1* NomArg3 BARRIER CLB)
        (NEGATE 1* NomHead BARRIER CLB) ;
 
+# ?? there is no როგორც Adv
 n-SELECT ("როგორც" Adv)
       IF (NEGATE 1* V BARRIER CLB OR Comma)
       	 (NEGATE 1* Aux BARRIER CLB OR Comma)
 	 (NEGATE 1 Adv + Temp) ;
+
+n-SELECT ("როგორც" Compar)
+      IF (-1 Comma LINK -1 Pron + Indef) ;
+
 
 # NP internal constraints
 # =======================
@@ -4225,6 +4270,10 @@ n-SELECT N + $$CASE
        (NOT 0 ("<და>"))
        (-1 Att + $$CASE) ;
 
+# თთჳსა მის პირველისასა
+o-SELECT $$CASE + DGen
+    IF (-1 Pron + Dem + $$CASE LINK -1 N + $$CASE) ;
+
 # dangerous?
 SELECT Aor
     IF (-1 ("<და>"))
@@ -4246,6 +4295,10 @@ o-REMOVE A + Abs
     IF (0 Adv)
        (NOT -1 NA + Abs)
        (NOT 1 NA + Abs) ;
+
+# საქმე იგი
+o-SELECT N + $$CASE
+    IF (1 Pron + Dem + $$CASE) ;
 
 REMOVE Int
     IF (0 (Rel Rel:ც))
@@ -4297,7 +4350,7 @@ REMOVE Advb + Pl + NewPl + L + NonStand ;
 # forms in -და
 o-REMOVE Advb + Sg + L IF (0 V) ;
 
-om-REMOVE (Encl:Q) IF (NEGATE 1* IntMark BARRIER CLB) ;
+REMOVE (Encl:Q) IF (NEGATE 1* IntMark BARRIER CLB) ;
 
 # REMOVE (Der:იანი) ;
 
@@ -4518,10 +4571,14 @@ REMOVE Prop + Pl ;
 
 # REMOVE (NonStand) ;
 
+SELECT Pron + Indef + (Encl:ვე) ; # ისეთივე
+
 # remove double analyses (e.g., მართლაც)
 n-REMOVE (Encl:ც) ;
 n-REMOVE (Encl:ვე) ;
 REMOVE (Encl:მე) ;
+
+REMOVE Trunc ;
 
 SELECT ("<და>" Cj) ;
 
@@ -4576,9 +4633,10 @@ ADD @CLB ("მაშინ") IF (-1* V LINK -1* Cj + Sub BARRIER V) (NOT 0 @CLB)
 
 # Misc.
 
-SELECT PastPart:ნა ; # prefer ნა-participle
+SELECT PastPart:ნა # prefer ნა-participle
+    IF (NOT 0 V) ;
 
-SELECT N + Sg - Guess
+n-SELECT N + Sg - Guess
     IF (0 A + Sg - Part)
        (NOT 0 Att) ;
 
@@ -4591,6 +4649,8 @@ n-REMOVE ("ხელ·ი") + A - Att ;
 n-REMOVE Guess - <Cand> IF (0 <Cand>) ; # remove those that weren’t chosen
 
 n-REMOVE A + Gen + Att + <OldPl> + Guess ;
+
+n-REMOVE ("ფ[ა]") IF (0 ("ფისო")) ;
 
 # ============= #
   SECTION       #
@@ -4633,7 +4693,7 @@ n-REMOVE Ext ;
 # Dependencies  #
 # ============= #
 
-# INCLUDE geo-dep.cg3 ;
-INCLUDE geo-dep-ud.cg3 ;
+n-INCLUDE geo-ng-dep.cg3 ;
+mo-INCLUDE geo-og-dep.cg3 ;
 
 END

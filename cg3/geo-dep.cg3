@@ -142,13 +142,15 @@ LIST COMPNounTu = "შე·მთხვევ\\[ა\\].*"r ;
 LIST QuoteVerb = "გონებ[ა]/გონ" "კითხვ[ა]/კითხ" "გამო·კითხვ[ა]/კითხ" "თქმ[ა]/თხ[ა]რ" "თქმ[ა]/თქვ"
                  "*·რწმუნებ[ა]/რწმუნ" "ფიქრ·ი/ფიქრ" "თქმ[ა]/მბობ" "გა·ფიქრებ[ა]/ფიქრ" "თქმ[ა]/ტყ"
         "*·ცხადებ[ა]/ცხად" "თხრობ[ა]/თხრ" "მო·ხსენებ[ა]/ხსენ" "მცნებ[ა]/მცნ" "მო·გონებ[ა]/გონ"
-        "ბრძანებ[ა]/ბრძან"
-        "მი·გებ[ა]/გ" ;
+        "ბრძანებ[ა]/ბრძან" "თქუმ[ა]/თქუ"
+        "მი·გებ[ა]/გ"
+        "რქუმ[ა]/[ა]რქუ"
+        "უწყებ[ა]/უწყ" ;
 
 # change name!
 LIST SentenceFinalQuoteVerb = "გა·ფიქრებ[ა]/ფიქრ" "*·ყოლ[ა]/ყვ" "*·თქმ[ა]/უბნ" "წარმო·თქმ[ა]/თქვ"
                               "*·ცხადებ[ა]/ცხად" "თქმ[ა]/თქვ" "კითხვ[ა]/კითხ" "თქმ[ა]/თხ[ა]რ"
-                              "გან·ცხადებ[ა]/ცხად"
+                              "გან·ცხადებ[ა]/ცხად" "უწყებ[ა]/უწყ"
                               "*·კითხვ[ა]/კითხულ" "პასუხობ[ა]/პასუხ" "თქმ[ა]/მბობ" "მი·გებ[ა]/გ" "*·თქმ[ა]/თქვ" ;
 
 LIST SentenceFinalQuoteVerbZe = "ფიქრ·ი/ფიქრ" ;
@@ -198,8 +200,8 @@ ADD $ADDED (*) IF (NOT 0 $ADDED) (1 Encl) ;
 LIST _PP = "_გან" "_და" "_დამ" "_დამი" "_დან" "_დმი" "_ებრ" "_ებრივ" "_ვით" "_ზე" "_ზედ" "_თან" "_თვის" "_თანავე"
            "_კე" "_კენ" "_მდე" "_მდი" "_მდინ" "_მდის" "_მებრ" "_მი" "_მო" "_ურთ" "_ქვეშ" "_ში" "_შუა" "_წინ" ;
 
-ADDCOHORT ("<_გან>" "_გან" [0] Pp <Gen>) AFTER PP:გან
-       IF (0C PP:გან) (NOT 1 ("_გან")) (NOT 0 $ADDED_PP) (NOT 0 DCASE) ;
+ADDCOHORT ("<_გან>" "_გან" [0] Pp <Gen>) AFTER PP:გან + Gen IF (0C PP:გან) (NOT 1 ("_გან")) (NOT 0 $ADDED_PP) (NOT 0 DCASE) ;
+o-ADDCOHORT ("<_გან>" "_გან" [0] Pp <Inst>) AFTER PP:გან + Inst IF (0C PP:გან) (NOT 1 ("_გან")) (NOT 0 $ADDED_PP) (NOT 0 DCASE) ;
 ADDCOHORT ("<_დან>" "_დან" [0] Pp <Inst>) AFTER PP:დან IF (0C PP:დან) (NOT 1 ("_დან")) (NOT 0 $ADDED_PP) ;
 ADDCOHORT ("<_თანავე>" "_თანავე" [0] Pp <Gen>) AFTER PP:თან IF (0C PP:თან + Encl:ვე) (NOT 1 ("_თანავე")) (NOT 0 $ADDED_PP) ;
 ADDCOHORT ("<_თან>" "_თან" [0] Pp <Dat>) AFTER PP:თან IF (0C PP:თან) (NOT 1 ("_თან")) (NOT 1 ("_თანავე")) (NOT 0 $ADDED_PP) ;
@@ -212,6 +214,7 @@ ADDCOHORT ("<_მდის>" "_მდის" [0] Pp <Advb>) AFTER PP:მდი�
 ADDCOHORT ("<_ვით>" "_ვით" [0] Pp <Nom>) AFTER PP:ვით IF (0C PP:ვით) (NOT 1 ("_ვით")) (NOT 0 $ADDED_PP) ;
 ADDCOHORT ("<_კენ>" "_კენ" [0] Pp <Gen>) AFTER PP:კენ IF (0C PP:კენ) (NOT 1 ("_კენ")) (NOT 0 $ADDED_PP) ;
 ADDCOHORT ("<_მებრ>" "_მებრ" [0] Pp <Gen>) AFTER PP:მებრ IF (0C PP:მებრ) (NOT 1 ("_მებრ")) (NOT 0 $ADDED_PP) ;
+ADDCOHORT ("<_ებრ>" "_ებრ" [0] Pp <Gen>) AFTER PP:ებრ IF (0C PP:ებრ) (NOT 1 ("_ებრ")) (NOT 0 $ADDED_PP) ;
 ADDCOHORT ("<_დმი>" "_დმი" [0] Pp <Gen>) AFTER PP:დმი IF (0C PP:დმი) (NOT 1 ("_დმი")) (NOT 0 $ADDED_PP) ;
 ADDCOHORT ("<_ქვეშ>" "_ქვეშ" [0] Pp <Dat>) AFTER PP:ქვეშ IF (0C PP:ქვეშ) (NOT 1 ("_ქვეშ")) (NOT 0 $ADDED_PP) ;
 
@@ -863,6 +866,33 @@ WITH A + Quant + Att + $$CASE
    MAP >DET (*) ;
 } ;
 
+# OG
+
+# ტაძარი იგი
+o-WITH Pron + Dem + $$CASE
+  IF (-1 N + $$CASE)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >DET (*) ;
+} ;
+
+# 
+o-WITH Pron + Dem + $$CASE
+  IF (1 N + $$CASE)
+     (-1 A + $$CASE)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >DET (*) ;
+} ;
+
+# ესე ყოველი
+o-WITH Pron + Dem + $$CASE
+  IF (1 A + Quant + $$CASE)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >DET (*) ;
+} ;
+
 WITH PP:ვით
   IF (2 A)
      (NEGATE p (*)) {
@@ -895,7 +925,9 @@ WITH Neg - Pron
    MAP >ADVMOD:NEG (*) ;
 } ;
 
-WITH ("როგორც") + Cj
+LIST CJ = "როგორც" "ვითარცა" "ვითარცა-იგი" "ვითარცა-ესე" ;
+
+WITH CJ + Cj
      (1* W)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
@@ -912,7 +944,7 @@ WITH ("როგორც") + Cj
 } ;
 
 WITH ("როგორც") + Cj
-     (1** NA - Att - Gen BARRIER (*) - Att - Gen)
+     (1* NA - Att - Gen BARRIER (*) - Att - Gen)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >MARK (*) ;
@@ -1039,6 +1071,15 @@ WITH Prop + Att + $$CASE
    MAP >NMOD:NAME (*) ;
 } ;
 
+# იოსია მეფემან
+o-WITH Hum + Qual - Att + $$CASE
+  IF (-1 Anthr + $$CASE # BARRIER (*) - Att - $$CASE - Abbrev
+      )
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >NMOD (*) ;
+} ;
+
 WITH Hum + Qual + Att + $$CASE
   IF (1* FirstName + $$CASE BARRIER (*) - Att - $$CASE - Abbrev
       LINK 1 LastName + $$CASE)
@@ -1061,12 +1102,24 @@ WITH Prop + Anthr + Att + $$CASE - Num
    MAP >NMOD:NAME (*) ;
 } ;
 
-WITH N + Att + $$CASE - Num
+n-WITH N + Att + $$CASE - Num
   IF (1* N + $$CASE - Att BARRIER (*) - Att - $$CASE)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >NMOD (*) ;
 } ;
+
+LIST PlaceModNoun = "ქალაქ·ი" ;
+
+# OG does not have Att
+# შევიდეს ქალაქსა იერუსალემსა.
+o-WITH PlaceModNoun + $$CASE - Num
+  IF (1 N + $$CASE)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >NMOD (*) ;
+} ;
+
 
 WITH Pron + Indef + $$CASE + Att
   IF (1* NA + $$CASE - Att OR Pron + Indef + $$CASE - Att BARRIER (*) - Att - $$CASE)
@@ -1125,7 +1178,7 @@ WITH Pron + Dem + Att + $$CASE
 
 # attributive adjective
 # not sure how to treat attributive Gen like normal Att
-WITH Att + $$CASE - Poss - Num - <OldPl> - $Prop - $Adv - $ADV - Meas # was: - Indef
+n-WITH Att + $$CASE - Poss - Num - <OldPl> - $Prop - $Adv - $ADV - Meas # was: - Indef
   IF (1* NA + $$CASE - Att - Quant OR
          Num + $$CASE - Att OR
          Pron + SIndef + $$CASE - Att
@@ -1136,7 +1189,7 @@ WITH Att + $$CASE - Poss - Num - <OldPl> - $Prop - $Adv - $ADV - Meas # was: - I
    SELECT Att ;
 } ;
 
-WITH Att + Gen + <OldPl>
+n-WITH Att + Gen + <OldPl>
   IF (1* N + Gen + OldPl)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
@@ -1144,6 +1197,30 @@ WITH Att + Gen + <OldPl>
    SELECT Att ;
 } ;
 
+# ყოველი იგი ნათესავი ისრაელისაჲ
+o-WITH A + $$CASE
+  IF (2 N + $$CASE)
+     (1 Pron + Dem + $$CASE)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >AMOD (*) ;
+} ;
+
+o-WITH A + $$CASE
+  IF (1 N + $$CASE)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >AMOD (*) ;
+} ;
+
+LIST NUM = Sg Pl ;
+
+o-WITH A + $$CASE + $$NUM
+  IF (-1 N + $$CASE  + $$NUM)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >AMOD (*) ;
+} ;
 
 # attributive abbreviation
 WITH Att + Abbrev
@@ -1229,13 +1306,39 @@ WITH Pron + Poss + Att + $$CASE
    SELECT Att ;
 } ;
 
-WITH Pron + Poss - Att + $$CASE - Encl:Aux
+n-WITH Pron + Poss - Att + $$CASE - Encl:Aux
   IF (-1 NA + $$CASE - Att)
      (NOT 1 AUX)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >DET:POSS (*) ;
 } ;
+
+TEMPLATE o-leftPossHead = (-1 Pron + Dem LINK p  NA + $$CASE - Att)
+                          OR
+                          (-1 NA + $$CASE - Att) ;
+
+# საქმე იგი მათი
+o-WITH Pron + Poss - Att + $$CASE
+  IF (T:o-leftPossHead)
+     (NOT 1 AUX)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >DET:POSS (*) ;
+} ;
+
+# აღვაშენოთ სახლი უფლისა, ღმრთისა ჩუენისაჲ
+o-WITH Pron + Poss - Att + DGen + $$CASE
+  IF (-1w N + Gen LINK -1* N + $$CASE BARRIER (*) - Gen - Comma)
+     (NOT 1 AUX)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >DET:POSS (*) ;
+} ;
+
+# then select Gen
+o-SELECT Gen
+  IF (c DGen + Poss + >DET:POSS) ;
 
 # necessary?
 WITH Att + $$CASE - Num
@@ -1482,6 +1585,26 @@ WITH Adv + VerbAttachableAdv - Neg OR $ADV OR $Adv OR (".*ობით"r Adv) #m
    MAP >ADVMOD (*) ;
 } ;
 
+
+o-WITH Num + DGen + $$CASE
+  IF (T:o-GenMod) # (-1 N + $$CASE)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >NUMMOD (*) ;
+} ;
+
+TEMPLATE o-leftNumHead =
+         (-1* N + Pl + >CONJ BARRIER (*) - Abs LINK p N) OR
+         (-1* N + Pl BARRIER (*) - Abs) ;
+
+# და მისცა იოსია ერსა მას კრავები და თიკანნი ოცდაათ ათას
+o-WITH Num + Card + Abs
+  IF (T:o-leftNumHead)
+   (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >NUMMOD (*) ;
+} ;
+
 LIST TempIsasNoun =  "შუაღამ[ე]" ;
 
 WITH TempIsasNoun + DGen + Dat + Sg
@@ -1567,7 +1690,7 @@ WITH Cj + @NC
 
 # და conjoining nominals,case congruence
 WITH Cj + @NC
-  IF (1** NA - Att - Qual - Gen + $$CASE BARRIER (*) - Att - Gen - Adv)
+  IF (1* NA - Att - Qual - Gen + $$CASE BARRIER (*) - Att - Gen - Adv)
      # (1 (*) LINK Srrpp*w NA - Att - Qual)
      (NOT -1 V)
      (-1* NA + $$CASE - Att BARRIER V)
@@ -1578,7 +1701,7 @@ WITH Cj + @NC
 
 # და conjoining nominals, no case congruence
 WITH Cj + @NC
-  IF (1** NA - Att - Qual - Gen BARRIER (*) - Att - Gen)
+  IF (1* NA - Att - Qual - Gen BARRIER (*) - Att - Gen)
      # (1 (*) LINK Srrpp*w NA - Att - Qual)
      (NOT -1 V)
      (-1* NA - Att BARRIER V)
@@ -1821,10 +1944,10 @@ WITH VN + $$CASE - Att
    REMOVE DNom ;
 } ;
 
-# conjoining nouns
+# conjoining nouns, pronouns, adjectives
 
 # Slllc* : leftmost child
-WITH NAProp + $$CASE OR Pron + $$CASE OR Num + $$CASE - Att
+n-WITH NAProp + $$CASE OR Pron + $$CASE OR Num + $$CASE - Att
   IF (c >CC
       LINK -1 NAProp + $$CASE - Att OR Pron + $$CASE - Att OR Num + $$CASE - Att)
      (NEGATE p (*)) {
@@ -1833,6 +1956,17 @@ WITH NAProp + $$CASE OR Pron + $$CASE OR Num + $$CASE - Att
    REMOVE DNom ;
    #REMCOHORT IGNORED WITHCHILD (*) (*) ;
 } ;
+
+# მოჰჴადეთ ყოველი ხარკი მათი და ზუერი
+o-WITH NAProp + $$CASE OR Pron + $$CASE OR Num + $$CASE
+  IF (c >CC
+      LINK -1 NAProp + $$CASE OR Pron + $$CASE OR Num + $$CASE LINK ppS N + $$CASE)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;
+   MAP >CONJ (*) ;
+   REMOVE DNom ;
+} ;
+
 
 WITH Dat + PP:თან
   IF (c >CC
@@ -1851,15 +1985,32 @@ WITH Dat + PP:თან
 } ;
 
 # no case congruence (need other restrictions?)
-WITH NAProp - Att - Qual OR Pron - Pers - Att OR Num - Att
+n-WITH NAProp - Att - Qual OR Pron - Pers - Att OR Num - Att
   IF (Slllc* (*) LINK -1 Cj + Coord - @CLB # better: c >CC ?
       LINK -1*w NAProp - Att - Quant - PP OR Num - Att - PP BARRIER (*) - Pp - Comma
       LINK NONE c >CONJ)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;
    MAP >CONJ (*) ;
-  #   REMOVE DNom ;
-   #REMCOHORT IGNORED WITHCHILD (*) (*) ;
+} ;
+
+TEMPLATE o-conjHead = (Slllc* (*) LINK -1 Cj + Coord - @CLB
+                      LINK -1* NAProp + $$CASE - DGen - Att - Quant - PP OR Num - Att - PP
+                      BARRIER (*) - $$CASE - Pp - Comma - Num - PronDem
+                      LINK ppw N
+                      LINK NONE c >CONJ)
+                      OR
+                      (Slllc* (*) LINK -1 Cj + Coord - @CLB
+                      LINK -1*w NAProp + $$CASE - DGen - Att - Quant - PP OR Num - Att - PP
+                      BARRIER (*) - $$CASE - Pp - Comma - Num - PronDem
+                      LINK NONE c >CONJ) ;
+
+# conj has to jump over appos
+o-WITH NAProp + $$CASE - Att - Qual OR Pron - Pers - Att + $$CASE OR Num - Att + $$CASE 
+  IF (T:o-conjHead)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;
+   MAP >CONJ (*) ;
 } ;
 
 WITH ("ისე")
@@ -1874,11 +2025,29 @@ SET AdvNotRel = Adv - Rel OR $ADV ;
 
 LIST HUM = Hum Anthr ;
 
-WITH HUM + $$CASE - Att - Int
+n-WITH HUM + $$CASE - Att - Int
   IF (-1* Comma BARRIER (*) - Att - Gen - Comma - AdvNotRel
       LINK -1w HUM + $$CASE - Att # check necessity of CASE
       LINK NOT -1 PREP)
-     #(1 Punct)
+     (NONE c >CC)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >APPOS (*) ;
+} ;
+
+o-TEMPLATE o-ApposHead =
+         (-1* Comma BARRIER (*) - A - $$CASE - Comma - AdvNotRel
+         LINK -1 Pron + Poss
+         LINK -1w HUM + $$CASE - Att
+         LINK NOT -1 PREP) OR
+         (-1* Comma BARRIER (*) - A - $$CASE - Comma - AdvNotRel
+         LINK -1w HUM + $$CASE - Att
+         LINK NOT -1 PREP) ;
+
+# no DGen, as this should attach to a closer head
+# გვიბრძანა კჳროს, მეფემან სპარსთამან.
+o-WITH HUM + $$CASE - Att - Int - DGen
+  IF (T:o-ApposHead)
      (NONE c >CC)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
@@ -1962,7 +2131,7 @@ TEMPLATE GenNmod = (1 ("ყველა") + Quant + PP:ზე
                     BARRIER (*) - Att - Adv - Advb - PronDem - Digits - Gen - Pp
                    ) ;
 
-WITH Gen - Att - PP
+n-WITH Gen - Att - PP
   IF (T:GenNmod)
      (NONE c >CASE)
      (NOT 1 Pp)
@@ -1971,6 +2140,31 @@ WITH Gen - Att - PP
    MAP >NMOD (*) ;
    REMOVE Dat ; # make sure that Dat has been ruled out before
 } ;
+
+TEMPLATE o-GenMod = (-1 Pron + Dem + $$CASE LINK -1 N + $$CASE) OR
+                    (-1 N + $$CASE)
+                    ;
+
+# ზატიკი უფლისაჲ
+# შესაწირავი იგი უფლისაჲ
+o-WITH N + DGen + $$CASE
+  IF (T:o-GenMod)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >NMOD (*) ;
+} ;
+
+# double case on last element of apposition
+# სამსახურებელსა უფლისა, ღმრთისა ჩუენისასა
+o-WITH N + Gen
+  IF (T:o-GenMod)
+     (1* $$CASE + DGen BARRIER (*) - Gen)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >NMOD (*) ;
+} ;
+
+# >>>> NUMMOD
 
 TEMPLATE GenObl = (1 ("ყველა") + Quant + PP:ზე
                     LINK 2* A - Att - Advb
@@ -1981,7 +2175,7 @@ TEMPLATE GenObl = (1 ("ყველა") + Quant + PP:ზე
                    ) ;
 
 
-WITH Gen - Att - PP
+n-WITH Gen - Att - PP
   IF (T:GenObl)
      (NONE c >CASE)
      (NOT 1 Pp)
@@ -2096,7 +2290,7 @@ LIST GanNoun = "გან·სხვავებ[ა]/სხვავ" ;
 
 # რუსებთან ურთიერთობაში
 WITH PP:გან
-  IF (-1 GanNoun BARRIER (*) - Adv - Deg)
+  IF (-1* GanNoun BARRIER (*) - Adv - Deg)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >NMOD (*) ;
@@ -2323,6 +2517,16 @@ WITH PP OR Inst
    MAP >OBL (*) ;
 } ;
 
+o-WITH Place + Dat 
+  IF (-1* V OR Part - Att - $CLOSED # bug?! OR VN
+      BARRIER ROM OR ("როცა") OR @CLB OR Colon OR Dash
+      )
+      # (NOT 0 Rel)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >OBL (*) ;
+} ;
+
 #@@@
 #SETPARENT ErgHead - Pl
 #	TO (0* S:Erg + S:3Sg BARRIER CLB) ;
@@ -2385,6 +2589,7 @@ WITH Pron + Pers + 1 + Sg + Nom
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >NSUBJ (*) ;
+   SELECT Nom ;
 } ;
 
 WITH Pron + Pers + 2 + Pl + Nom
@@ -2392,6 +2597,7 @@ WITH Pron + Pers + 2 + Pl + Nom
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >NSUBJ (*) ;
+   SELECT Nom ;
 } ;
 
 WITH Pron + Pers + 1 + Sg + Erg
@@ -2399,6 +2605,7 @@ WITH Pron + Pers + 1 + Sg + Erg
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >NSUBJ (*) ;
+   SELECT Erg ;
 } ;
 
 WITH Pron + Pers + 2 + Sg + Erg
@@ -2406,6 +2613,7 @@ WITH Pron + Pers + 2 + Sg + Erg
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >NSUBJ (*) ;
+   SELECT Erg ;
 } ;
 
 WITH Pron + Pers + 1 + Pl + Erg
@@ -2413,6 +2621,7 @@ WITH Pron + Pers + 1 + Pl + Erg
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >NSUBJ (*) ;
+   SELECT Erg ;
 } ;
 
 # მე და X
@@ -2422,6 +2631,7 @@ WITH Pron + Pers + 1 + Sg + Erg
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >NSUBJ (*) ;
+   SELECT Erg ;
 } ;
 
 # ხრუშჩოვმა და მე შევილაპარაკეთ
@@ -2533,11 +2743,29 @@ WITH Pron + Pers + 2 + Sg + Dat
    MAP >IOBJ (*) ;
 } ;
 
+# გაუწყებ თქუენ
+o-WITH Pron + Pers + 2 + Dat
+  IF (0* IO:Dat + IO:2 BARRIER CLB)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >IOBJ (*) ;
+   SELECT Dat ;
+} ;
+
 WITH Pron + Pers + 1 + Pl + Dat
   IF (0* IO:Dat + IO:1Pl BARRIER CLB)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >IOBJ (*) ;
+   SELECT Dat ;
+} ;
+
+o-WITH Pron + Pers + 1 + Pl + Dat
+  IF (0* IO:Dat + IO:1 BARRIER CLB)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >IOBJ (*) ;
+   SELECT Dat ;
 } ;
 
 WITH Pron + Pers + 1 + Sg + Dat
@@ -2546,6 +2774,7 @@ WITH Pron + Pers + 1 + Sg + Dat
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >IOBJ (*) ;
+   SELECT Dat ;
 } ;
 
 WITH Pron + Pers + 2 + Pl + Dat
@@ -2559,17 +2788,39 @@ SETPARENT Pron + Poss + Refl + $$CASE
 	IF (NEGATE p (*))
 	TO (1 Pron + Refl + $$CASE) ;
 
-# Postpositions
+# Prepositions
 
-WITH PREP + <Gen>
+n-WITH PREP + <Gen>
   IF (1* Gen + L - PP BARRIER V OR CLB OR Comma)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >CASE (*) ;
 } ;
 
+TEMPLATE o-genPrepHead = (1 Gen + >AMOD LINK pp N + Gen)
+                         OR
+                         (1* Gen + L - PP BARRIER V OR CLB OR Comma) ; # ??
+
+o-WITH PREP + <Gen>
+  IF (T:o-genPrepHead)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >CASE (*) ;
+} ;
+
+TEMPLATE o-datPrepHead = (1 Dat + >AMOD LINK pp N + Dat)
+                         OR
+                         (1* Dat + L - PP BARRIER V OR CLB OR Comma) ; # ??
+
+o-WITH PREP + <Dat>
+  IF (T:o-datPrepHead)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >CASE (*) ;
+} ;
+
 # ექვსი-შვიდი წლისამ ამ კაცისა მხოლოდ ის ვიცოდი.
-WITH Gen + L
+n-WITH Gen + L
   IF (1* Pron + Pers + 3)
      (NONE c >CASE)
      (NEGATE p (*)) {
@@ -2776,6 +3027,14 @@ WITH Neg + Foc
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;
    MAP >ADVMOD (*) ;
+} ;
+
+# გულსა დაიდევით
+o-WITH ("გულ·ი") + Dat + Sg + L
+  IF (1 ("და·დებ[ა]/დევ"))
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;
+   MAP >OBL (*) ;
 } ;
 
 LIST DOTempVerb = "და·თმობ[ა]/თმ" ;
@@ -3239,6 +3498,14 @@ WITH NomHead + Hum
    MAP >OBJ (*) ;
 } ;
 
+WITH Pron + Pers + 1 + Pl + Nom
+  IF (0* DO:Nom + DO:1Pl BARRIER CLB)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >OBJ (*) ;
+   SELECT Nom ;
+} ;
+
 WITH NomHead - Neg - Int
   IF (1*wX S:Nom + S:3 + <AuxIntr> BARRIER CLB OR Comma OR PP
       LINK NONE c >XCOMP OR >XCOMP:AUX)
@@ -3594,11 +3861,10 @@ WITH Pers + 2 + Nom
    REMOVE Dat ;
 } ;
 
-
 WITH NomHead
   IF (1*w S:Nom + S:3 BARRIER CLB OR Rel + Nom OR Comma
       LINK NONE c >NSUBJ OR >NSUBJ:PASS)
-     (NEGATE 1* NomHead - >CONJ - >XCOMP - >XCOMP:AUX - >DET:POSS - Int - Part
+     (NEGATE 1* NomHead - >CONJ - >XCOMP - >XCOMP:AUX - >DET:POSS - >DET - Int - Part
       BARRIER V OR CLB OR Rel + Nom OR Comma + @CLB
       LINK NOT 1 NomXCOMPVerb)
      (NONE c >CC)
@@ -3696,20 +3962,6 @@ WITH NomHead
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >NSUBJ (*) ;
 } ;
-
-#SETPARENT ALLOWLOOP NomHead
-#	IF (NEGATE p (*))
-#	TO (0 Aux) ;
-
-# PRLs; TODO: look at case
-#SETPARENT NomHead - Pers
-#	IF (NEGATE p (*))
-#	TO (0* PREDVerb + V BARRIER CLB) ;
-#
-#ADD >SUBJ TARGET NomHead - RELS
-#    IF (p V + S:Nom + S:3)
-#       (NEGATE s >SUBJ) ;
-
 
 WITH NomHead - Pers
   IF (1w PREDVerb + S:Nom + S:3 LINK NONE c >NSUBJ OR >CSUBJ OR >XCOMP OR >XCOMP:AUX)
@@ -4383,6 +4635,13 @@ WITH ("ხელახლა")
   MAP >ADVMOD (*) ;
 } ;
 
+WITH ("სწორედ")
+  IF (1 Pron + Indef)
+     (NEGATE p (*)) {
+  SETPARENT (*) TO (jC1 (*)) ;
+  MAP >ADVMOD (*) ;
+} ;  
+
 WITH Adv + VerbAttachableAdv OR $ADV
   IF (1* V BARRIER Rel OR Cj + Sub)
      (NEGATE p (*)) {
@@ -4421,9 +4680,9 @@ LIST TemporalExp = "მანძილ·ი" "მომენტ·ი" ;
 SET Hum3 = N + Hum - Att OR Anthr OR Pron + Pers + (3) ;
 
 # Hum Noun -> head of relative clause
-SETPARENT V + S:Erg
-	IF (lc Pron + Rel + Erg)
-	TO (lc Pron + Rel LINK -1* Hum3) ;
+#SETPARENT V + S:Erg
+#	IF (lc Pron + Rel + Erg)
+#	TO (lc Pron + Rel LINK -1* Hum3) ;
 
 WITH Comma # rpp or rrpp?
   IF (1 Rel LINK rrrpp V BARRIER >PUNCT OR V) # attach to verb in the rel clause
@@ -4568,7 +4827,7 @@ WITH V
 } ;
 
 WITH V
-  IF (1* Comma BARRIER V LINK 1 Pron + Dem BARRIER V)
+  IF (1* Comma BARRIER V LINK 1 Pron + Dem)
      (c Int)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
@@ -4614,7 +4873,6 @@ WITH V
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >ACL:RELCL (*) ;
 } ;
-
 
 # coordinated relative clauses
 WITH V
@@ -4883,6 +5141,15 @@ WITH V + OPT
 
 WITH W
   IF (-1*w QuoteVerb BARRIER V LINK 1 Colon) # LINK 1 Dash OR Quote)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >CCOMP:SPEECH (*) ;
+} ;
+
+# this should also work for NG, but make regression test!
+# აწ გაუწყებ თქუენ: მივედით 
+o-WITH W
+  IF (-1*w QuoteVerb BARRIER V) # LINK 1 Dash OR Quote)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >CCOMP:SPEECH (*) ;
@@ -5198,7 +5465,8 @@ WITH W
 
 # should look if there is მაშინ to the left or to the right
 WITH W
- IF (-1* W - CCompVtu - COMPNoun BARRIER V OR >CC OR Dash OR Colon)
+ IF (-1* W - CCompVtu - COMPNoun BARRIER V # OR >CC
+     OR Dash OR Colon)
     (NONE c >CC)
     (c >MARK + SubCj)
     (NEGATE p (*)) {
