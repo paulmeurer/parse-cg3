@@ -47,6 +47,8 @@
 
 (defvar *transducers-initialzed* nil)
 
+;; Only CL-FST is used here, so Abkhaz needs the Xerox FST library even
+;; when the rest of the system is built on foma.
 (defmethod init-transducers ((language (eql :abk))
                              &key (transducer-dir "projects:abnc;")
                                &allow-other-keys)
@@ -112,6 +114,8 @@
 	(setf (gethash line *abkhaz-sorted-features*) fid)
 	(incf fid)))))
 
+;; A canonical order (from sorted-features.txt) makes identical analyses
+;; compare equal.  Unlisted features sort last.
 (defun sort-abkhaz-features (features)
   (sort features
 	(lambda (f1 f2)
@@ -231,6 +235,10 @@
 #+test
 (print (lemma-in-dictionary "аа-ра́"))
 
+;; Looks LEMMA up in *dictionary-lemma-table*, after normalizing the FST
+;; lemma's segmentation and verbal-noun endings to dictionary form.  The
+;; table is filled from outside this repository; while it is empty, every
+;; lemma not matching the wordform is tagged <NoLex>.
 (defun lemma-in-dictionary (lemma)
   (let ((hyph-pos (position #\- lemma :from-end t)))
     (when (and hyph-pos
@@ -550,6 +558,13 @@
                (find "VerbForm=Fin" ud-features :test #'string=)
                (not (find-if (lambda (f) (equal (string< "Mood=" f) 5)) ud-features)))
       (push "Mood=Ind" ud-features))
+    (when (equal pos "Pron")
+      (cond ((find-if (lambda (f) (eq (string< "PronType=" f) 9)) ud-features)
+             nil)
+            ((find lemma '("зегьы́" "дасу́") :test #'string=)
+             (push "PronType=Tot" ud-features))
+            ((find lemma '("акы́" "акгьы́" "руаӡәы́к" "руаӡәы́" "знтәы́к") :test #'string=)
+             (push "PronType=Ind" ud-features))))
     (if ud-features
         (format nil "~{~a~^|~}" (sort ud-features #'string-lessp))
         "_")))
@@ -603,6 +618,7 @@
             ((equal f "V")
             (setf v t)))
       (destructuring-bind (&optional ud is-pos) (gethash f *abnc-to-ud-features*)
+        ;;(print (list is-pos pos f features))
         (cond ((null is-pos)
                nil)
               ((equal is-pos "CCONJ")
@@ -610,6 +626,9 @@
                  (setf pos is-pos)))
               ((equal is-pos "AUX")
                (setf pos is-pos))
+              ((and (equal f "Pron") ;; дызу́сҭа
+                    (find "Int" features :test #'equal))
+               (setf pos "VERB"))
               ((equal relation "AUX")
                (setf pos "AUX"))
               ((equal relation "COP")
@@ -625,6 +644,16 @@
                  (setf pos ud))))))
     pos))
 
+;; ====================================================================
+;; Enclitic copula splitting (CoNLL-U export)
+;; ====================================================================
+;;
+;; UD treats the enclitic copula as a token of its own.  Returns just
+;; WORD when nothing is split off, otherwise (values host clitic
+;; clitic-lemma clitic-features); the "_" marks on host and clitic tell
+;; the CoNLL writer where to join them again in the sentence text.
+;; NB: the second branch below tests the same two endings as the first and
+;; is therefore never reached.
 (defun abk-split-clitics (word is-cop)
   ;; (print (list word is-cop))
   (cond ((not is-cop)
