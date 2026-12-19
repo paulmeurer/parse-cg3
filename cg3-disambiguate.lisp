@@ -91,6 +91,10 @@
 ;; corresponding output files; unprefixed rules go into all three.
 ;; This allows maintaining a single source file while CG3 requires
 ;; a monolithic grammar.
+;; A prefixed rule may span several lines.  It ends at the first line with
+;; a ";" before any "#" and outside {...} (WITH blocks); excluded variants
+;; receive blank lines, so that line numbers in rule traces refer to the
+;; unified source file as well.
 (defun split-grammar-file (&key (type :dis)) ;; or :dep
   (let ((og-file (format nil "projects:parse-cg3;cg3;geo-og-~(~a~).cg3" type))
 	(mg-file (format nil "projects:parse-cg3;cg3;geo-mg-~(~a~).cg3" type))
@@ -147,6 +151,9 @@
 #+test
 (split-grammar-file :type :dep)
 
+;; Only the -dis file is loaded here: it pulls in the dependency grammar
+;; through INCLUDE lines at its end (MG shares the OG one).  With :force
+;; nil an already loaded grammar is reused and edits are not picked up.
 (defun load-grammar (variety &key (force t))
   (when (or force
 	    (not (ecase variety
@@ -511,14 +518,17 @@
                                                             (loop for id from (1+ i) below (length token-array)
                                                                   for (type word) = (aref token-array id)
                                                                   when (and (eq type :word)
-                                                                         (not (find word '("”" "»" "–" ")" "]" "!" "?")
-                                                                                    :test #'string=)))
+                                                                            (not (find word '("”" "»" "–" ")" "]" "!" "?")
+                                                                                       :test #'string=)))
                                                                   return (lower-case-p (char word 0)))))
                                                       ;; no sentence end if dash followed by quote verb
                                                       (next-is-quotation-dash
                                                        (loop for id from (1+ i) below (length token-array)
                                                              for (type word) = (aref token-array id)
-                                                             when (eq type :word)
+                                                             when (and (eq type :word)
+                                                                       ;; new
+                                                                       (not (find word '("!" "?" "…")
+                                                                                       :test #'string=)))
                                                              return (and (equal word "–")
                                                                          (parse::is-quote-verb
                                                                           text (aref token-array (1+ id)))))))
@@ -528,7 +538,7 @@
                                                         (not (eq (car next-token) :word))
                                                         (not (find (getf next-token :word)
                                                                     ;; right punctuation
-                                                                   '("”" "»" ")" "]" "?" "!")
+                                                                   '("”" "»" ")" "]" "?" "!" "…")
                                                                    :test #'string=))))))))))
 		     #+debug(format t "~&~{~a ~}~%" (nreverse word-list))
 		     (cg3-sentence-runrules applicator sentence)
@@ -639,6 +649,9 @@
 		(cg3-sentence-free sentence))
 	      (setf prev-pos (1+ pos)))
 	(cg3-applicator-free applicator))
+      ;; CG3 numbers cohorts in its own way, and subtokens created by ADDCOHORT
+      ;; get ids of their own.  All :self/:parent values are therefore
+      ;; renumbered to text order: 0 means "no id", -1 "no parent".
       ;; adjust dependency ids for addcohort
       (let ((ids (collecting
                    (loop for token across token-array
