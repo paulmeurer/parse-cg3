@@ -201,6 +201,8 @@
                                               *sentence-end-strings-kat*)))
     parsed-text))
 
+;; Unifies the dash characters: a free-standing dash becomes an en dash,
+;; a dash inside a word becomes a plain hyphen.
 (defun normalize-token (token)
   (setf token (string-trim #(#\Space #\Tab) token))
   (cond ((string= token "-")
@@ -380,7 +382,6 @@
     ;;(print :load-wid-table)
     (unless interactive
       (load-wid-table text))
-    ;;(print :wid-table-loaded)
     (labels ((node-token (node)
 	       (let* ((word (cadr node))
 		      (norm-list (getf (cddr node) :norm))
@@ -1198,6 +1199,9 @@
 				            (getf subtoken :parent))
                                       :children))))))))
 
+;; When a word has been split into subtokens, the surface forms of the
+;; host (prefix-token) and of each clitic (suffix-token) are cut out of
+;; the original word, with "_" marking the side they were joined on.
 #+orig
 (defmethod prefix-token ((text parsed-text) word token)
   (let ((encl-length 0)
@@ -1256,6 +1260,11 @@
 
 (defparameter *token-table* nil)
 
+;; Collects the subtree below NODE-ID as token-list structs keyed by node
+;; id, then renumbers ids and heads from 1 in sentence order.  With
+;; :stored the manually annotated head and label are used, and deviations
+;; of the parser's analysis are kept in head-diff/relation-diff, which is
+;; what precision.lisp counts.  Returns (values table new-node-id diff-p).
 (defmethod get-token-table ((text parsed-text) &key node-id stored &allow-other-keys)
   (assert node-id) ;; :self in token in token-array
   (let* ((token-table (make-hash-table :test #'equal))
@@ -1583,15 +1592,14 @@ Field number:	Field name:	Description:
                                        all ;; include also analyses that are not stored; used for on-the-fly parsing
                                        parsed ;; write the newly parsed, not the stored version of the analyses
                                        &allow-other-keys)
-  (print :hier)
-  (debug document-id)
-  ;;(setf *graphs* ())
   (let ((token-array (text-array text)))
     ;;(decf start)
     (loop for node across token-array
           when (or (and all (eql -1 (getf node :parent)))
                    (and (getf node :stored-label)
-                        (not (getf node :stored-parent))))
+                        (not (getf node :stored-parent))
+                        (not (equal (getf node :status) "wrong")) ;; exclude analyses marked as wrong
+                        ))
           do
           (let ((graph (build-dep-graph text
                                         :node-id (getf node :self)
@@ -1611,6 +1619,8 @@ Field number:	Field name:	Description:
                                       :include-postag (not all)
                                       :language language))))))
 
+;; Writes the surviving readings in CG stream format, without the
+;; dependency and syntax tags.
 (defmethod write-text-cg3-vrt ((text parsed-text) stream
                                &key ;; (start 1)
                                  document-id language
@@ -1657,6 +1667,9 @@ Field number:	Field name:	Description:
   (declare (ignore morph word))
   lemma)
 
+;; Writes one sentence.  Nodes are first collected as lists, because
+;; splitting off a copula inserts a token and all later ids and heads have
+;; to be shifted before anything can be printed.
 (defmethod write-dependency-conll ((graph dep-node) stream
                                    &key sentence-id (include-postag t) language &allow-other-keys)
   (let ((nodes ())
