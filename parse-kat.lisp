@@ -24,6 +24,10 @@
 
 (in-package :parse)
 
+;; The :after post-processing further down specializes on this class.
+;; Nothing in parse-cg3 maps a variety to it: the external gnc system
+;; does, via parse::text-class methods.  Without gnc, Georgian text is a
+;; plain parsed-text and keeps the grammar's own head choices.
 (defclass gnc-text (parsed-text)
   ())
 
@@ -33,6 +37,8 @@
 ;;
 ;; One tokenizer and one morphological analyzer per variety.  The
 ;; analyzers are loaded lazily by init-transducers.
+
+;; The tokenizers are defined in georgian-morph/regex/geo-tokenize.regex
 
 (defparameter *tokenizer* nil)
 (defparameter *ng-tokenizer* nil)
@@ -62,6 +68,8 @@
       (setf (gethash gnc-feature *gnc-to-ud-features*)
             (list ud-features (if (equal pos "x") t pos) used-with)))))
 
+;; Built at load time, unlike the other analyzers, so this file cannot be
+;; loaded unless the guessed-verb transducer exists.
 (defparameter *ng-guess-verb-analyzer*
   (make-instance 'fst-net
 		 :file (ecase +fst+
@@ -69,6 +77,15 @@
                          (:fst "projects:georgian-morph;regex;guessed-verb.fst"))
                  :name :ng-guess-verb))
 
+;; ====================================================================
+;; Transducer loading
+;; ====================================================================
+;;
+;; Each variety gets a *list* of nets.  The order is a priority list:
+;; older varieties fall back on younger or neighbouring ones for forms
+;; their own transducer lacks.  Nets are shared between lists where
+;; possible, since the files are very large.
+;; :ng-only skips the historical varieties.
 (defmethod init-transducers ((language (eql :kat))
                              &key ng-only plain-og (guess t)
                                (transducer-dir (ecase +fst+
@@ -275,6 +292,10 @@
 #+test
 (pprint (guess-ng-verb-morphology "ვავარეპარირებ"))
 
+;; Guesser for unknown NG verbs.  The guess transducer knows the verbal
+;; affixes but no roots: every possible root substring of WORD is replaced
+;; by "$", looked up, and substituted back into the analyses.  This costs
+;; O(n^2) lookups per word, so it only runs when the lexicon fails.
 (defun guess-ng-verb-morphology (word &optional guess-table)
   (let ((lemmas+features ())
         (prev nil))
@@ -313,7 +334,7 @@
     lemmas+features))
 
 #+test
-(pprint (lookup-morphology :kat "მეოთხედი"))
+(pprint (lookup-morphology :kat "აქეთ"))
 
 ;; hard-coded look-ups that override the fst and eventually should be integrated into the fst
 (defmethod lookup-morphology ((language (eql :kat)) word
@@ -353,6 +374,9 @@
         ((string= word ",")
          (list  (list "," "Punct Comma @NC" NIL NIL)
                 (list "," "Punct Comma @CLB" NIL NIL)))
+        ((string= word "დე")
+         (list  (list "დე" "Interj" NIL NIL)
+                (list "დე" "NamePfx" NIL NIL)))
         ((string= word "ან")
          (list  (list "ან" "Cj Coord @NC" NIL NIL)
                 (list "ან" "Cj Coord @CLB" NIL NIL)))
@@ -468,7 +492,11 @@
          (list (list "ის" "Pron Pers 3 Dat Sg PP PP:ზე" NIL NIL)
                (list "ის" "Pron Dem Dat Sg PP PP:ზე" NIL NIL)))
         ((string= word "რაღაა")
-         (list (list "რაღ[ა]" "Pron Int Nonhum Nom L Encl:Aux" NIL NIL)))
+         (list (list "რაღ[ა]" "Pron Int Nonhum Nom Encl:Aux" NIL NIL)))
+        ((string= word "რაღა")
+         (list (list "რაღ[ა]" "Pron Int Nonhum Nom" NIL NIL)
+               (list "რაღა" "Interj" NIL NIL)
+               (list "რაღა" "Cj Sub" NIL NIL)))
         ((string= word "ეს")
          (list (list "ეს" "Pron Dem Nom Sg" NIL NIL)
                (list "ეს" "Pron Dem Nom Att" NIL NIL)
@@ -507,6 +535,14 @@
          (list (list "იგი" "Pron Pers 3 Nom Sg" NIL NIL)
                (list "იგი" "Pron Dem Nom Sg" NIL NIL)
                (list "იგი" "Pron Dem Nom Att" NIL NIL)))
+        ((string= word "აგი") ;; gur.
+         (list (list "აგი" "Pron Dem Nom Sg" NIL NIL)
+               (list "აგი" "Pron Dem Nom Att" NIL NIL)))
+        ((string= word "აგი") ;; gur.
+         (list (list "აგი" "Pron Dem Nom Sg" NIL NIL)
+               (list "აგი" "Pron Dem Nom Att" NIL NIL)))
+        ((string= word "აგინი") ;; gur.
+         (list (list "აგი" "Pron Dem Nom Pl" NIL NIL)))
         ((string= word "ვინმე")
          (list (list "ვინმე" "Pron SIndef Hum Nom" NIL NIL)
                (list "ვინმე" "Pron SIndef Hum Nom Att" NIL NIL)
@@ -515,6 +551,13 @@
                (list "ვინმე" "Pron SIndef Hum Dat Att" NIL NIL)
                (list "ვინმე" "Pron SIndef Hum Inst Att" NIL NIL)
                (list "ვინმე" "Pron SIndef Hum Advb Att" NIL NIL)))
+        ((string= word "ერთი")
+         (list (list "ერთ·ი" "Num Card Alpha Nom Sg" NIL NIL)
+               (list "ერთ·ი" "Num Card Alpha Nom Att" NIL NIL)
+               (list "ერთ·ი" "Num Card Alpha Gen Att" NIL NIL)
+               (list "ერთ·ი" "Num Card Alpha Inst Att" NIL NIL)
+               (list "ერთი" "Adv" NIL NIL)
+               (list "ერთი" "Interj" NIL NIL)))
         ((string= word "შეიძლება")
          (list (list "შე·ძლებ[ა]/ძლ" "V Pass Pres Pv <S> <S:Nom> S:3Sg" NIL NIL)
                (list "შეიძლება" "Modal" NIL NIL)))
@@ -600,6 +643,13 @@
 	          (setf lemmas+features (list (list "-" (format nil "Foreign ~a" variety) nil nil)))))
            (values lemmas+features stripped-word)))))
 
+;; Turns raw FST output ("lemma+Feat+Feat...") into reading lists
+;; (lemma features flag trace) and appends them to LEMMAS+FEATURES.
+;; Returns (values lemmas+features prev); PREV carries the last raw
+;; reading over to the next net's output, so that a "+NonStand" variant
+;; of an already seen reading is dropped.  GUESS-TABLE is a cons of
+;; (ambiguous . unambiguous) wordform tables from an earlier pass; they
+;; become <WFGuess>/<GlobalGuess> tags that CG3 rules can rank on.
 (defun append-readings (lemmas+features stripped-word readings
                         &key (variety :ng) og-readings tmesis-segment net guess-table prev)
   (let* ((readings (remove-subsumed-preverbs (sort readings #'string<)))
@@ -761,6 +811,9 @@
 (when (probe-file "projects:gnc;text-tool;static;suppressed-features.txt")
   (load-suppressed-features))
 
+;; ====================================================================
+;; TSV output and batch parsing
+;; ====================================================================
 (defmethod write-text-tsv ((text parsed-text) stream
                            &key tracep (suppress-discarded-p t)
                              write-xml-id
@@ -903,6 +956,8 @@
 ;; in the first one frequency information
 ;; is collected for guessed (and other?) words, which is used in the second
 ;; pass to disambiguate guesses
+;; The output file is FILE with its type replaced by FORMAT.  Every input
+;; line is parsed as a text of its own, so a sentence must not span lines.
 (defun parse-kat-file (file &key (format :json) (input-format :txt) (write-xml-id t)
                               write-rest dependencies write-unknown guess-scope)
   (let ((out-file (merge-pathnames (format nil ".~(~a~)" format) file))
@@ -1049,6 +1104,15 @@
 (defparameter *depid-array* nil)
 (defparameter *text-array* nil)
 
+;; ====================================================================
+;; UD-oriented restructuring of Georgian dependency trees
+;; ====================================================================
+;;
+;; UD wants function words as dependents of content words, whereas the
+;; grammar attaches XCOMP/CCOMP under the copula or auxiliary.  Where the
+;; parent's lemma is one of those listed, head and dependent are swapped
+;; and the old head is relabelled COP or AUX.  Commas are then
+;; re-attached so that they do not introduce non-projective edges.
 (defmethod process-text :after ((text gnc-text) (mode (eql :disambiguate))
                                 &key dependencies no-postprocessing &allow-other-keys)
   ;; *text*
@@ -1188,8 +1252,13 @@
 	       (u:concat (subseq lemma 0 (- (length lemma) 2)) "ჱ")
 	       lemma)))))
 
+#+test
+(print (morph-to-ud-pos :kat "Pron Int Hum Nom >NSUBJ"))
+#+test
+(print (morph-to-ud :kat "Pron Neg Hum Nom >NSUBJ" :lemma "არავინ"))
 
 (defmethod morph-to-ud ((language (eql :kat)) morph &key drop-pos lemma)
+  ;;(print (list morph drop-pos lemma))
   (let* ((full-features (u:split morph #\space))
          (ud-features ())
          (pos nil)
@@ -1235,6 +1304,7 @@
           (push "Dyn=No" ud-features))
         (cond ((and (equal f "Sg") (equal pos "PP"))
                nil)
+              #+ignore
               ((and (equal f "Neg") (equal pos "Pron"))
                nil)
               ((and (equal f "Pl") (equal pos "Adv"))
@@ -1264,9 +1334,32 @@
                               :key (lambda (fv) (subseq fv 0 (position #\= fv))))))))))
       (when (has-feature "$ADV")
         (setf ud-features nil))
-      (if ud-features
+      ;;(print (list pos features lemma)) 
+      (when (and (equal pos "A") (has-feature "Quant"))
+        (cond ((find-if (lambda (f) (eq (string< "PronType=" f) 9)) ud-features)
+               nil)
+              ((find lemma '("ყოვ[ე]ლ·ი" "ყოველივე" "ყველა" "მთელ·ი" "ყველაფ[ე]რ·ი"
+                             "ყოველგვარ·ი" "ყოლიფ[ე]რ·ი")
+                     :test #'string=)
+               (push "PronType=Tot" ud-features))
+              ((find lemma '("ზოგ·ი" "ბევრ·ი" "რამდენიმე" "მეტ·ი" "მრავ[ა]ლ·ი"
+                             "არაერთ·ი" "ერთ-ერთ·ი")
+                     :test #'string=)
+               (push "PronType=Ind" ud-features))
+              ((find lemma '("არაფ[ე]რ·ი" "არავითარ·ი" "ვერავითარ·ი" "ნურავითარ·ი")
+                     :test #'string=)
+               (push "PronType=Neg" ud-features))))
+    (if ud-features
           (format nil "~{~a~^|~}" (sort (remove-duplicates ud-features :test #'string=) #'string-lessp))
           "_"))))
+
+#+test
+(print (morph-to-ud-pos :kat "Pron Neg Hum Nom >NSUBJ"))
+#+test
+(print (morph-to-ud :kat "Pron Neg Hum Nom >NSUBJ" :lemma "არავინ"))
+#+test
+(print (morph-to-ud :kat "Pron Pers Hum Nom >NSUBJ" :lemma "ვინ"))
+
 
 (defmethod morph-to-ud-pos ((language (eql :kat)) morph &optional relation)
   (let ((features (u:split morph #\space))
@@ -1274,7 +1367,7 @@
         (dyn nil))
     (dolist (f features)
       (destructuring-bind (&optional ud is-pos used-with) (gethash f *gnc-to-ud-features*)
-        ;;(print (list pos ud is-pos f relation))
+        ;; (print (list pos ud is-pos f relation))
         (cond ((null is-pos)
                nil)
               ((equal is-pos "CCONJ")
@@ -1319,6 +1412,8 @@
         (t
          lemma)))
 
+;; Loading runs in a background thread so that quickload returns quickly;
+;; parsing fails until it has printed :done.
 (process-run-function "init-gnc-transducers"
                       (lambda ()
                         (init-transducers :kat)))
@@ -1331,8 +1426,7 @@
 (parse-kat-file "projects:georgian-morph;eval.txt" :format :tsv)
 
 #+test
-(parse-kat-file "projects:parse-cg3;data;ka-10000-clean.txt" :format :tsv :dependencies nil :write-unknown t
-                :write-xml-id nil)
+(parse-kat-file "projects:parse-cg3;data;ka-10000-clean.txt" :format :tsv :dependencies nil :write-unknown t :write-xml-id nil)
 
 #+test
 (parse::write-text-json (parse::parse-text "აბა" :variety :ng :disambiguate t :lookup-guessed nil) *standard-output*)
