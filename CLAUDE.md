@@ -4,89 +4,120 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Common Lisp system for FST/CG morphosyntactic parsing of Georgian (all historical varieties: OG, MG, NG, JG) and Abkhaz. Two-phase pipeline: (1) morphological analysis via finite-state transducers, (2) disambiguation and dependency parsing via VISL CG-3 constraint grammars.
+Common Lisp system for FST/CG morphosyntactic parsing of Georgian (all historical varieties: OG, MG, NG, JG) and Abkhaz. Morphological analysis with finite-state transducers, then disambiguation and dependency parsing with VISL CG-3 constraint grammars.
 
 ## Loading
 
 ```lisp
-;; Core system
-(ql:quickload :parse-cg3)
-
-;; Language-specific (load one):
-(ql:quickload :parse-cg3-kat)       ;; Georgian with Xerox FST
-(ql:quickload :parse-cg3-foma-kat)  ;; Georgian with foma
-(ql:quickload :parse-cg3-abk)       ;; Abkhaz
+(ql:quickload :parse-cg3-kat)       ;; Georgian, Xerox FST (pulls in :parse-cg3)
+(ql:quickload :parse-cg3-foma-kat)  ;; Georgian, foma (pulls in :parse-cg3-foma)
+(ql:quickload :parse-cg3-abk)       ;; Abkhaz (pulls in :parse-cg3; needs Xerox FST)
 ```
 
-Requires Clozure CCL v1.13, CG-3 (https://github.com/GrammarSoft/cg3), and either Xerox FST or foma for morphological transducers.
+Requires Clozure CCL 1.13, CG-3 (`vislcg3` on the PATH and its library), and Xerox FST or foma.
 
-## Usage examples
+- A logical host `projects:` must point to `quicklisp/local-projects` (see `dot.ccl-init.lisp`). Data is read through it at load time, also from sibling projects.
+- `parse-cg3` and `parse-cg3-foma` each define the `PARSE` package (nickname `KP`), so use only one backend per image.
+- Transducers load in a background thread after quickload. Parsing works once it has printed `:done`.
+- Loading `parse-kat.lisp` requires the guessed-verb transducer, loading `parse-abk.lisp` requires `projects:abnc;sorted-features.txt`.
+
+| Data | Location |
+|---|---|
+| Georgian transducers, foma | `regex/` here (untracked, large) |
+| Georgian transducers, Xerox | `projects:georgian-morph;regex;` |
+| Abkhaz transducers, tokenizer, feature order | `projects:abnc;` |
+| UD feature maps | `feature-names-kat.tsv`, `feature-names-abk.tsv` |
+| Tmesis particles, suppressed features (optional) | `projects:gnc;` |
+
+## Usage
 
 ```lisp
-;; Parse Georgian text (returns parsed-text object)
-(parse-text "სახლი დიდია." :variety :ng)
+(parse-text "სახლი დიდია." :variety :ng)                      ;; returns a parsed-text
+(parse-text "სახლი დიდია." :variety :ng :dependencies t)      ;; dependencies are OFF by default
+(parse-text "дара ашкол аҟны иҟоуп." :variety :abk :dependencies t)
+(parse-text "სახლი" :variety :ng :disambiguate nil)           ;; morphology only
+(parse-text "..." :variety :ng :load-grammar t)               ;; reload after editing a grammar
 
-;; Parse Abkhaz text
-(parse-text "дара ашкол аҟны иҟоуп." :variety :abk)
-
-;; Parse without disambiguation (morphological analysis only)
-(parse-text "სახლი" :variety :ng :disambiguate nil)
-
-;; Batch parse a Georgian text file to TSV or JSON
-(parse-kat-file "path/to/file.txt" :format :tsv :dependencies t)
-
-;; CoNLL-U export
-(write-dependencies-conll *text* *standard-output* :language :kat)
-(write-dependencies-conll *text* *standard-output* :language :abk)
-
-;; Evaluate parser accuracy against gold standard
-(calculate-precision *text* *standard-output*)
+(write-text-json *text* *standard-output*)                    ;; *text* = last parsed text
+(parse-kat-file "path/to/file.txt" :format :tsv :dependencies t)  ;; or :json; one text per line
+(write-dependencies-conll *text* *standard-output* :language :abk :all t)
 ```
 
-## Variety codes
+Without `:all t`, `write-dependencies-conll` writes only sentences that have stored (manual) annotation, so freshly parsed text produces no output.
 
-Georgian varieties: `:og` (Old), `:xm`/`:hm` (Old sub-varieties), `:mg` (Middle), `:ng` (New/Modern), `:jg` (Judeo-Georgian). `:kat` is an alias for `:ng`. Abkhaz: `:abk`.
+Variety codes: `:og` (Old), `:xm`/`:hm` (Old sub-varieties), `:mg` (Middle), `:ng` (Modern), `:jg` (Judeo-Georgian), `:kat` (alias for `:ng`), `:abk`. The code selects both transducers and grammar.
 
-These codes determine which FST transducer and CG3 grammar to use throughout the pipeline.
+## Pipeline
 
-## Two-phase pipeline
+`parse-text` (string, token list or existing `parsed-text`) calls `process-text` twice:
 
-`parse-text` feeds into `process-text` which runs in two phases:
-1. **`:analyze`** — tokenize via FST tokenizer, look up morphological readings via FST analyzers, handle MWEs, tmesis (OG infixed particles), stored manual readings
-2. **`:disambiguate`** — pass readings to CG3 engine (via `cl-vislcg3` FFI), extract dependency relations from SETPARENT/SETCHILD rules
+1. **`:analyze`**: tokenize, look up readings (`lookup-morphology`, specialized per language), then 2- and 3-word MWEs, OG tmesis (infixed particles), and stored manual readings from `wid-table`.
+2. **`:disambiguate`**: `cg3-disambiguate-text` sends one sentence at a time to CG3, then `:self`/`:parent`/`:label` are extracted. Georgian `gnc-text` objects get an `:after` method that swaps heads for COP/AUX and re-attaches commas.
 
-All CG3 operations are serialized via `+disambiguate-lock+` because the CG3 C library is not reentrant.
+That `:after` method and other extensions are hooks: `text-class`, `load-wid-table`, `get-word-codes`, `is-quote-verb` are stubs or defaults here, overridden by the external `gnc` and `abnc` systems. In particular, **standalone Georgian parsing yields a plain `parsed-text`**, so the COP/AUX restructuring only happens when `gnc` is loaded.
 
-## Key files
+### Data structures
 
-- `parse-text.lisp` — Core `parsed-text` class, `parse-text` entry points, two-phase `process-text` pipeline, CoNLL-U export
-- `cg3-disambiguate.lisp` — CG3 grammar loading, `split-grammar-file`, `cg3-disambiguate-text`
-- `parse-api.lisp` — REST/JSON API server (AllegroServe-based, session model)
-- `parse-kat.lisp` — Georgian: FST init, morphological lookup, UD mapping, TSV/file parsing
-- `parse-abk.lisp` — Abkhaz: coordination compounds, morphological lookup, UD mapping
-- `precision.lisp` — LAS/UAS-style evaluation against gold-standard dependency trees
-- `cg3/` — CG3 grammars: `*-dis.cg3` (disambiguation), `*-dep.cg3` (dependency)
+- `text-array`: vector of plists, `(:word "..." :morphology ... :self n :parent n :label "..." :subtokens (...))` or `:start-element` / `:end-element` / `:empty-element` for XML structure.
+- A reading is `(lemma "Feat Feat ..." flag trace)`. Discarded readings are kept, with flag `:discarded-cg`; the others are `:selected-cg` or `:selected-manually`.
+- `:subtokens` hold cohorts created by ADDCOHORT (enclitics).
+- Dependency labels travel inside the feature string (`>NSUBJ`, `>OBJ`).
+- Readings are tracked through CG3 by `[N]` tags, so grammars must not use tags of that form.
+
+## Files
+
+| File | Content |
+|---|---|
+| `parse-text.lisp` | `parsed-text`, pipeline, JSON and CoNLL-U output, tree building |
+| `cg3-disambiguate.lisp` | grammar splitting and loading, sentence segmentation, CG3 I/O (package `VISLCG3`) |
+| `parse-kat.lisp` | Georgian transducers, lookup, hard-coded readings, verb guesser, UD mapping, batch parsing |
+| `parse-abk.lisp` | Abkhaz lookup (relaxed spelling, coordination compounds), UD mapping, clitic splitting |
+| `parse-api.lisp` | JSON API and client (only in the Xerox `parse-cg3` system) |
+| `precision.lisp` | head/label evaluation against stored gold annotation; only loaded under `#+gekko`/`#+gekkox` |
+| `macros.lisp`, `parse-package*.lisp` | `json` macro, packages |
+| `extract*.lisp`, `tagset.lisp`, `ambiguity.lisp` | one-off lexicon and statistics scripts, in no system |
+
+Readings hard-coded in `lookup-morphology :kat` override the FST, so check there when a word's analyses do not match the transducer.
+
+## Python port
+
+`python/lookup_abk.py` (Python 3.9+) ports `lookup-morphology :abk`, reading foma builds of the transducers from `../abnc/`. Keep it in step with `parse-abk.lisp`, including the sort: the Lisp predicate is not a consistent order, so the module reproduces CCL's merge sort. libfoma needs `python/foma-large-net.patch` for nets over 2 GB.
 
 ## CG3 grammars
 
-Grammar files in `cg3/` use VISL CG-3 syntax. Georgian grammars (`geo-dis.cg3`, `geo-dep.cg3`) are unified source files that are split at load time into variety-specific files (og/mg/ng) by `split-grammar-file`. Rules are prefixed with variety codes: `o-SELECT` (OG only), `m-REMOVE` (MG only), `n-ADD` (NG only), `om-SELECT` (OG+MG), `mn-REMOVE` (MG+NG), etc. Unprefixed rules go into all varieties. The prefix is stripped in the output files.
+| File | Role |
+|---|---|
+| `cg3/geo-dis.cg3`, `cg3/geo-dep.cg3` | Georgian sources: **edit these** |
+| `cg3/geo-{og,mg,ng}-{dis,dep}.cg3` | generated by `split-grammar-file`, **do not edit** |
+| `cg3/abk-dis.cg3` | Abkhaz disambiguation and dependencies in one file |
+| `cg3/ng-guess-pos-ne.cg3`, `cg3/non-dis.cg3` | POS/NE guessing; `:non` variety |
+| `cg3/place-head.cg3`, `comp-verb.cg3`, `geo-dep-lfg-type.cg3` | not currently included |
 
-Abkhaz grammar (`abk-dis.cg3`) handles both disambiguation and dependency in a single file — no splitting needed.
+Rules in the Georgian sources are restricted by a prefix: `o-` (OG), `m-` (MG), `n-` (NG), combined as in `om-`, `mn-`. Unprefixed rules apply to all. The `-dis` file pulls in dependencies through `INCLUDE` lines at its end; `mo-INCLUDE geo-og-dep.cg3` means MG uses the OG dependency file, so an `m-` rule added to `geo-dep.cg3` would have no effect.
 
-CG3 grammars can be validated standalone: `vislcg3 --grammar cg3/abk-dis.cg3 --grammar-only`
+Splitting and loading happen together:
 
-## Coding conventions
+```lisp
+(vislcg3::load-grammar :ng)     ;; split, validate, load
+```
 
-- Lisp documentation: explain "why" not "what"; use `;;;;` for major section headers and `;; ====` dividers; document contracts for exported functions; flag subtleties
-- CG3 documentation: section-level comments explaining design rationale and linguistic patterns; include corpus examples where helpful
-- Packages: core code in `PARSE` package (nicknamed `KP`), FST interface in `FST` package
-- Testing: inline `#+test` forms throughout the codebase (not a test framework); evaluate interactively in the REPL
+To validate without Lisp (split first if you edited a Georgian source):
 
-## Dependencies
+```sh
+cd cg3 && vislcg3 --grammar abk-dis.cg3 --grammar-only
+```
 
-`:cl-fst` (or `:cl-foma`), `:cl-vislcg3`, `:aserve`, `:graph`, `:st-json`, `:framework-1-2`
+The `abk-dis.cg3-claude*` and `-orig` files are untracked snapshots, not part of the system.
 
-## Gold corpora
+## Evaluation and gold data
 
-- Georgian UD treebank at `~/quicklisp/local-projects/ud/UD_Georgian-GNC/` (CoNLL-U format)
-- Abkhaz UD treebank at `~/quicklisp/local-projects/ud/UD_Abkhaz-AbNC/` (CoNLL-U format)
+`precision.lisp` compares the parser with annotation stored in the corpus database (`korpuskel`), writing to `projects:ud;{kat,abk};precision;`. Its batch forms are under `#+main` and are evaluated by hand.
+
+UD treebanks: `~/quicklisp/local-projects/ud/UD_Georgian-GNC/` and `UD_Abkhaz-AbNC/`.
+
+## Conventions
+
+- Comments explain why, not what; document contracts; flag subtleties. `;;;;` for file headers, `;; ====` dividers for sections.
+- CG3: section comments give the linguistic rationale, with corpus examples where helpful.
+- No test framework: inline `#+test` forms evaluated in the REPL.
+- All CG3 calls go through `+disambiguate-lock+`; the C library is not reentrant.

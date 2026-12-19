@@ -1,0 +1,20 @@
+--- /home/paul/local/foma/io.c	2020-10-04 14:20:59.537817982 +0200
++++ io.c	2026-12-19 22:46:51.916329928 +0100
+@@ -976,7 +976,16 @@
+     }
+     (iobh->io_buf) = xxmalloc((size+1)*sizeof(char));
+     FILE = gzopen(filename, "rb");
+-    gzread(FILE, iobh->io_buf, size);
++    /* gzread() cannot return more than INT_MAX bytes per call */
++    size_t done = 0;
++    while (done < size) {
++        unsigned int chunk = size - done > (1U << 30) ? (1U << 30) : (unsigned int)(size - done);
++        int got = gzread(FILE, iobh->io_buf + done, chunk);
++        if (got <= 0) {
++            break;
++        }
++        done += got;
++    }
+     gzclose(FILE);
+     *((iobh->io_buf)+size) = '\0';
+     iobh->io_buf_ptr = iobh->io_buf;
