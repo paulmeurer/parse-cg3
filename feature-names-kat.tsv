@@ -5,11 +5,14 @@ Hum	Animacy=Anim		N Pron	Human	ადამ	Ауаҩытәҩса	аӡҕаб, а�
 Prop	PROPN	x	N	Proper noun	საკ-სახ	Ахатәы хыӡҟа	Баҭал, Аҟәа		
 Pron	PRON	x		Pronoun	ნაცვსახ	Ахьыӡцынхәра	сара		
 Pers	PronType=Prs		Pron	Personal	პირ	Ахаҿытә хь.			
-Poss	PronType=Prs|Poss=Yes		Pron	Possessive	კუთვნ	Адхаларатә форма/ахаҿытә ҧынгыла	с-напы, р-напы		
+Poss	PronType=Prs|Poss=Yes		Pron	Possessive	კუთვნ	Адхаларатә			
+Neg	PronType=Neg		Pron	Negative	უკუ	Ахаҿытә хь.			
 Rel	PronType=Rel		Pron	Relative	მიმარ
-Refl			V	Reflexive	უკუქც	Асубиекттә версиа			
-Recip			V	Reciprocal	ურთიერთ	Аицҟаҵаратә категориа			
+Par	PronType=Ind		Pron	Relative	მიმარ	needs a new PronType value or diffent analysis
+Refl	PronType=Prs|Reflex=Yes		Pron	Reflexive	უკუქც	Асубиекттә версиа			
+Recip	PronType=Rcp		Pron	Reciprocal	ურთიერთ	Аицҟаҵаратә категориа			
 Indef	PronType=Ind		Pron	Indefinite	განუსაზღ				
+SIndef	PronType=Ind		Pron	Indefinite	განუსაზღ				
 Dem	PronType=Dem		Pron	Demonstrative	ჩვენ	Арбагатә			
 Prox			Pron Dem	Proximal	დეიქ₁				
 Med			Pron Dem	Medial	დეიქ₂				
@@ -39,7 +42,7 @@ Sent			Adv	Sentential Adverbial	სენტ
 #Foc			Adv Encl	Focus	ფოკ	ფოკუსი			
 #Causal			Adv	Causal	მიზგარ	მიზეზის გარემოება			
 Root			Adv	Root	ძირი		мап, аиeи		
-Int			Pron Adv	Interrogative	კითხვ		ибдыруеи, изҳәада		
+Int	PronType=Int		Pron	Interrogative	კითხვ		ибдыруеи, изҳәада		
 Det	Definite=Def		N A	Determiner			а-ла, а-шәҟәы		
 Q	Mood=Int		V	Question	Азҵ	Азҵааратә форма	уабацо		
 Quant	DET	x	A	Quantor	კვანტორი		зегьы, доусы		
@@ -50,7 +53,6 @@ Compar		ADP	Cj	Subordinating	მაქვემ	Аиҿагыларатә еид�
 PP	ADP	x		Postposition (suffix)	თანდ	Ашьҭынгыла	 -да, -ла, -ҿы, -ҟны		Послелог
 Abbrev	Abbr=Yes		N A Adv	Abbreviation	შემოკლ	Аркьаҿра	Д., ш., шш.	Укорочение	
 Interj	INTJ	x		Interjection	შორისდ	Абыжьҭҟьа 	ҟоҳ, уф, ҳаит		Междометие
-#Neg	Polarity=Neg		V	Negated	ნეგ	Аҟаҵарба мапкратәи аформа (-м-)	имаӡа-м		
 Punct	PUNCT	x		Punctuation	პუნქტ		. , : - ? « … »		
 Period			Punct	Period	წერტ		.		
 IntMark			Punct	Question mark	კითხვ	Азҵааратә дырга	?		
