@@ -87,6 +87,8 @@ Readings hard-coded in `lookup-morphology :kat` override the FST, so check there
 
 `python/lookup_kat.py` ports `lookup-morphology :kat` (all varieties, without the guess tables), following the Xerox backend; it reads `regex/kat/*.foma`, which must be rebuilt when the transducers change. The hard-coded readings are generated into `python/kat_overrides.json`: after editing them in `parse-kat.lisp`, run `python3 python/gen_kat_overrides.py`.
 
+`python/parse_abk.py` adds the rest of `(parse-text ... :variety :abk)` for plain text: tokenizer (`regex/abk/abk-tokenize.foma`), three-word MWEs, CG3 disambiguation and dependencies with `cg3/abk-dis.cg3`, through the ctypes binding `python/cg3.py`. Keep it in step with `parse-text.lisp` and `cg3-disambiguate.lisp`. It has no stored manual readings, XML structure, JSON or CoNLL-U output. The foma tokenizer handles line breaks and tabs differently from the Xerox one, so lines are tokenized separately and tabs count as spaces.
+
 ## CG3 grammars
 
 | File | Role |
