@@ -652,8 +652,6 @@
 ;; WORD when nothing is split off, otherwise (values host clitic
 ;; clitic-lemma clitic-features); the "_" marks on host and clitic tell
 ;; the CoNLL writer where to join them again in the sentence text.
-;; NB: the second branch below tests the same two endings as the first and
-;; is therefore never reached.
 (defun abk-split-clitics (word is-cop)
   ;; (print (list word is-cop))
   (cond ((not is-cop)
@@ -667,9 +665,9 @@
                  "а́кә-заа-ра"
                  "V Stat Fin Pres S:3 IO:3SgNH Cop"
                  ))
-        ((or (string= "оуп" word :start2 (- (length word) 3))
-             (string= "ауп" word :start2 (- (length word) 3)))
-         (values (u:concat (subseq word 0 (- (length word) 3)) "а_")
+        ((or (string= "оума" word :start2 (- (length word) 4))
+             (string= "аума" word :start2 (- (length word) 4)))
+         (values (u:concat (subseq word 0 (- (length word) 4)) "а_")
                  "_аума"
                  "а́кә-заа-ра"
                  "V Stat NonFin Pres Q S:3 IO:3SgNH Cop"))
