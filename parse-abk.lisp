@@ -107,7 +107,7 @@
 (when t
   (clrhash *abkhaz-sorted-features*)
   (let ((fid 0))
-    (u:with-file-lines (line "projects:abnc;sorted-features.txt")
+    (u:with-file-lines (line "projects:parse-cg3;sorted-features-abk.txt")
       (u:trim line)
       (unless (or (string= line "")
 		  (char= (char line 0) #\#))
