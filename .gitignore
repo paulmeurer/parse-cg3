@@ -13,3 +13,12 @@ log
 cg3/geo-mg-dis.cg3
 cg3/geo-ng-dis.cg3
 cg3/geo-og-dis.cg3
+cg3/geo-mg-dep.cg3
+cg3/geo-ng-dep.cg3
+cg3/geo-og-dep.cg3
+cg3/*.cg3-claude*
+cg3/*.*-orig
+childcor*
+*test*.*
+regex
+example*
