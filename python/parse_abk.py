@@ -8,12 +8,15 @@ XML structure are not handled: input is plain text.
 Usage:
     python3 parse_abk.py "Дара ашкол аҟны иҟоуп."
     python3 parse_abk.py --dependencies < text.txt
+    python3 parse_abk.py --conllu < text.txt > text.conllu
 
     from parse_abk import AbkhazParser
     parser = AbkhazParser()
     for token in parser.parse("Дара ашкол аҟны иҟоуп.", dependencies=True):
         print(token.word, token.head, token.label,
               [(r.lemma, r.features) for r in token.selected()])
+
+CoNLL-U output is in conllu_abk.py.
 """
 
 import argparse
@@ -23,6 +26,7 @@ from pathlib import Path
 from typing import List, Optional
 
 import cg3
+import conllu_abk
 import lookup_abk
 from lookup_abk import AbkhazAnalyzer, Transducer, normalize_characters
 
@@ -81,10 +85,10 @@ class AbkhazParser:
         self.tokenizer = Transducer(regex_dir / "abk-tokenize.foma")
         self.analyzer = AbkhazAnalyzer(**analyzer_options)
 
-    def parse(self, text, dependencies=False):
+    def parse(self, text, dependencies=False, postprocessing=True):
         """Tokenize, analyze and disambiguate text; returns a list of Token."""
         tokens = self.analyze(self.tokenize(text))
-        self.disambiguate(tokens, dependencies)
+        self.disambiguate(tokens, dependencies, postprocessing)
         return tokens
 
     def tokenize(self, text):
@@ -136,8 +140,12 @@ class AbkhazParser:
     # Disambiguation
     # ------------------------------------------------------------------
 
-    def disambiguate(self, tokens, dependencies=False):
-        """Run the grammar over tokens, sentence by sentence, in place."""
+    def disambiguate(self, tokens, dependencies=False, postprocessing=True):
+        """Run the grammar over tokens, sentence by sentence, in place.
+
+        postprocessing=False keeps the dependency trees as the grammar
+        built them (:no-postprocessing in Lisp).
+        """
         ids = {}  # id(Token) -> (cg3 self, cg3 parent)
         with cg3.lock, self.grammar.applicator() as applicator:
             start = 0
@@ -153,6 +161,9 @@ class AbkhazParser:
             for token in tokens:
                 for node in [token] + token.subtokens:
                     node.label = _dependency_label(node.readings)
+            if postprocessing:
+                _raise_copula_complements(tokens)
+                _attach_commas(tokens)
 
     def _fill_sentence(self, sentence, tokens, start):
         """Add one sentence's cohorts; returns the index of its last token."""
@@ -299,6 +310,50 @@ def _dependency_label(readings):
 
 
 # ----------------------------------------------------------------------
+# Post-processing (process-text :after in parse-abk.lisp)
+# ----------------------------------------------------------------------
+
+def _raise_copula_complements(tokens):
+    """Make the XCOMP of а́кә-заа-ра the head, and the copula its COP."""
+    nodes = {node.id: node for token in tokens if token.id is not None
+             for node in [token] + token.subtokens}
+    for token in tokens:
+        if token.label != "XCOMP":
+            continue
+        copula = nodes.get(token.head)
+        if copula is None or all(r.lemma != "а\u0301кә-заа-ра"
+                                 for r in copula.readings):
+            continue
+        # the copula's dependents, the complement among them, move over
+        for node in nodes.values():
+            if node.head == copula.id:
+                node.head = token.id
+        token.head, copula.head = copula.head, token.id
+        token.label, copula.label = copula.label, "COP"
+
+
+def _attach_commas(tokens):
+    """Attach commas and dashes to what follows them; label roots ROOT."""
+    heads = []  # heads of the preceding tokens that lie further to the right
+    for i, token in enumerate(tokens):
+        comma = token.label == "PUNCT" and token.word in (",", "–", ";xxx")
+        if token.id is not None:
+            heads = [h for h in heads if h >= token.id]
+        if token.head == -1:
+            token.label = "ROOT"
+        if comma:
+            for right in tokens[i + 1:]:
+                if right.id is not None and right.id in heads:
+                    token.head = right.id
+                    break
+                if right.head is not None and right.head < token.id:
+                    token.head = right.id
+                    break
+        if token.head is not None:
+            heads.append(token.head)
+
+
+# ----------------------------------------------------------------------
 # Command line
 # ----------------------------------------------------------------------
 
@@ -326,10 +381,15 @@ def main(argv=None):
     parser.add_argument("-d", "--dependencies", action="store_true")
     parser.add_argument("-a", "--all", action="store_true",
                         help="also show the removed readings")
+    parser.add_argument("-c", "--conllu", action="store_true",
+                        help="CoNLL-U output with UD features (implies -d)")
+    parser.add_argument("--xpos", action="store_true",
+                        help="with --conllu: fill the XPOS column")
     parser.add_argument("--regex-dir", default=lookup_abk.DEFAULT_REGEX_DIR,
                         help="directory of the foma transducers")
     parser.add_argument("--grammar", default=GRAMMAR_FILE)
-    parser.add_argument("--dictionary", help="TSV file of dictionary lemmas")
+    parser.add_argument("--dictionary", default=lookup_abk.DEFAULT_DICTIONARY,
+                        help="TSV file of dictionary lemmas; '' for none")
     parser.add_argument("--no-relax", action="store_true",
                         help="skip the relaxed transducers (faster to load)")
     parser.add_argument("--old-orthography", action="store_true")
@@ -344,8 +404,11 @@ def main(argv=None):
                           progress=not args.quiet,
                           regex_dir=args.regex_dir)
     text = " ".join(args.text) if args.text else sys.stdin.read()
-    write_tokens(abkhaz.parse(text, args.dependencies), sys.stdout,
-                 args.dependencies, args.all)
+    tokens = abkhaz.parse(text, args.dependencies or args.conllu)
+    if args.conllu:
+        conllu_abk.write_conllu(tokens, sys.stdout, xpos=args.xpos)
+    else:
+        write_tokens(tokens, sys.stdout, args.dependencies, args.all)
 
 
 if __name__ == "__main__":

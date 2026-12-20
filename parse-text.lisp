@@ -1762,7 +1762,7 @@ Field number:	Field name:	Description:
                          id
                          (delete #\_ form)
                          (strip-segmentation language lemma form)
-                         cpostag
+                         (or cpostag "X") ;; UD's tag for "no part of speech"
                          postag
                          feats
                          head

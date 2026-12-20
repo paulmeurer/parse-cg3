@@ -17,7 +17,7 @@ Common Lisp system for FST/CG morphosyntactic parsing of Georgian (all historica
 Requires Clozure CCL 1.13, CG-3 (`vislcg3` on the PATH and its library), and Xerox FST or foma.
 
 - A logical host `projects:` must point to `quicklisp/local-projects` (see `dot.ccl-init.lisp`). Data is read through it at load time, also from sibling projects.
-- `parse-cg3` and `parse-cg3-foma` each define the `PARSE` package (nickname `KP`), so use only one backend per image.
+- `parse-cg3` and `parse-cg3-foma` each define the `PARSE` package, so use only one backend per image. (`KP` in sources is `KORPUSKEL`, an external package that standalone loading does not have.)
 - Transducers load in a background thread after quickload. Parsing works once it has printed `:done`.
 - Loading `parse-kat.lisp` requires the guessed-verb transducer, loading `parse-abk.lisp` requires `sorted-features-abk.txt`.
 
@@ -54,9 +54,9 @@ Variety codes: `:og` (Old), `:xm`/`:hm` (Old sub-varieties), `:mg` (Middle), `:n
 `parse-text` (string, token list or existing `parsed-text`) calls `process-text` twice:
 
 1. **`:analyze`**: tokenize, look up readings (`lookup-morphology`, specialized per language), then 2- and 3-word MWEs, OG tmesis (infixed particles), and stored manual readings from `wid-table`.
-2. **`:disambiguate`**: `cg3-disambiguate-text` sends one sentence at a time to CG3, then `:self`/`:parent`/`:label` are extracted. Georgian `gnc-text` objects get an `:after` method that swaps heads for COP/AUX and re-attaches commas.
+2. **`:disambiguate`**: `cg3-disambiguate-text` sends one sentence at a time to CG3, then `:self`/`:parent`/`:label` are extracted. Georgian `gnc-text` objects (`parse-kat.lisp`) and Abkhaz `abnc-text` objects (`parse-abk.lisp`) get an `:after` method that swaps heads for copulas (and Georgian auxiliaries) and re-attaches commas.
 
-That `:after` method and other extensions are hooks: `text-class`, `load-wid-table`, `get-word-codes`, `is-quote-verb` are stubs or defaults here, overridden by the external `gnc` and `abnc` systems. In particular, **standalone Georgian parsing yields a plain `parsed-text`**, so the COP/AUX restructuring only happens when `gnc` is loaded.
+That `:after` method and other extensions are hooks: `text-class`, `load-wid-table`, `get-word-codes`, `is-quote-verb` are stubs or defaults here, overridden by the external `gnc` and `abnc` systems. In particular, **standalone Georgian parsing yields a plain `parsed-text`**, so the COP/AUX restructuring only happens when `gnc` is loaded. Abkhaz is restructured also standalone.
 
 ### Data structures
 
@@ -83,11 +83,11 @@ Readings hard-coded in `lookup-morphology :kat` override the FST, so check there
 
 ## Python port
 
-`python/lookup_abk.py` (Python 3.9+) ports `lookup-morphology :abk`, reading foma builds of the transducers from `regex/abk/` and the feature order from `sorted-features-abk.txt`, which `parse-abk.lisp` reads too. Keep it in step with `parse-abk.lisp`, including the sort: the Lisp predicate is not a consistent order, so the module reproduces CCL's merge sort. libfoma needs `python/foma-large-net.patch` for nets over 2 GB.
+`python/lookup_abk.py` (Python 3.9+) ports `lookup-morphology :abk`, reading foma builds of the transducers from `regex/abk/` and the feature order from `sorted-features-abk.txt`, which `parse-abk.lisp` reads too, and dictionary lemmas from `abk-dictionary.tsv` if present (an export written by `abnc/dictionary.lisp`; Lisp fills its table from the database, so standalone Lisp has none, and analyses then differ). Keep it in step with `parse-abk.lisp`, including the sort: the Lisp predicate is not a consistent order, so the module reproduces CCL's merge sort. libfoma needs `python/foma-large-net.patch` for nets over 2 GB.
 
 `python/lookup_kat.py` ports `lookup-morphology :kat` (all varieties, without the guess tables), following the Xerox backend; it reads `regex/kat/*.foma`, which must be rebuilt when the transducers change. The hard-coded readings are generated into `python/kat_overrides.json`: after editing them in `parse-kat.lisp`, run `python3 python/gen_kat_overrides.py`.
 
-`python/parse_abk.py` adds the rest of `(parse-text ... :variety :abk)` for plain text: tokenizer (`regex/abk/abk-tokenize.foma`), three-word MWEs, CG3 disambiguation and dependencies with `cg3/abk-dis.cg3`, through the ctypes binding `python/cg3.py`. Keep it in step with `parse-text.lisp` and `cg3-disambiguate.lisp`. It has no stored manual readings, XML structure, JSON or CoNLL-U output. The foma tokenizer handles line breaks and tabs differently from the Xerox one, so lines are tokenized separately and tabs count as spaces.
+`python/parse_abk.py` adds the rest of `(parse-text ... :variety :abk)` for plain text: tokenizer (`regex/abk/abk-tokenize.foma`), three-word MWEs, CG3 disambiguation, dependencies with `cg3/abk-dis.cg3` and the `:after` post-processing, through the ctypes binding `python/cg3.py`. Keep it in step with `parse-text.lisp` and `cg3-disambiguate.lisp`. `python/conllu_abk.py` ports the CoNLL-U output (`write-dependencies-conll ... :all t`) with the UD mapping of `parse-abk.lisp`, reading `feature-names-abk.tsv`; its docstring lists where it deliberately differs. Stored manual readings, XML structure and JSON output are not ported. The foma tokenizer handles line breaks and tabs differently from the Xerox one, so lines are tokenized separately and tabs count as spaces.
 
 ## CG3 grammars
 

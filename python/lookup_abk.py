@@ -29,6 +29,10 @@ DEFAULT_REGEX_DIR = Path(__file__).resolve().parents[1] / "regex" / "abk"
 # shared with parse-abk.lisp
 FEATURE_ORDER_FILE = Path(__file__).resolve().parents[1] / "sorted-features-abk.txt"
 
+# an export of the Lisp dictionary table (abnc/dictionary.lisp), if there is one
+_DICTIONARY_FILE = Path(__file__).resolve().parents[1] / "abk-dictionary.tsv"
+DEFAULT_DICTIONARY = _DICTIONARY_FILE if _DICTIONARY_FILE.is_file() else None
+
 ACUTE = "\u0301"
 _STRIPPED_CHARS = str.maketrans("", "", "ՙ‹›{}\\|")
 _WRONG_TO_CORRECT = str.maketrans("ԥԤӷӶӌӋ", "ҧҦҕҔҷҶ")
@@ -115,15 +119,8 @@ def load_feature_order(path):
 def load_dictionary(path):
     """Dictionary lemmas from a TSV file: lemma [TAB "hunting-lang"].
 
-    The Lisp system fills this table from a database (abnc/dictionary.lisp).
-    To export it from a Lisp image that has it loaded:
-
-        (with-open-file (s "abk-dictionary.tsv" :direction :output
-                                                :external-format :utf-8)
-          (maphash (lambda (lemma kind)
-                     (format s "~a~c~a~%" lemma #\\Tab
-                             (if (eq kind :hunting-lang) "hunting-lang" "")))
-                   parse::*dictionary-lemma-table*))
+    The Lisp system fills this table from a database; abnc/dictionary.lisp
+    also writes the export to ../abk-dictionary.tsv.
     """
     table = {}
     with open(path, encoding="utf-8") as stream:
@@ -227,12 +224,13 @@ class AbkhazAnalyzer:
 
     relax=False skips the relaxed transducers, which are by far the largest;
     words with dropped schwas are then not recognized and results differ
-    from the Lisp version.  Without a dictionary, every lemma that differs
-    from the wordform is tagged <NoLex>.  Loading the large transducers takes
+    from the Lisp version.  Without a dictionary (dictionary=None), every
+    lemma that differs from the wordform is tagged <NoLex>, which also changes
+    what the grammar does.  Loading the large transducers takes
     a while, so progress is reported on stderr unless progress=False.
     """
 
-    def __init__(self, dictionary=None, relax=True,
+    def __init__(self, dictionary=DEFAULT_DICTIONARY, relax=True,
                  old_orthography=False, progress=True,
                  regex_dir=DEFAULT_REGEX_DIR):
         regex_dir = Path(regex_dir)
@@ -264,6 +262,8 @@ class AbkhazAnalyzer:
         self.old_to_new = nets[orthography[0]] if orthography else None
         self.feature_order = load_feature_order(FEATURE_ORDER_FILE)
         self.dictionary = load_dictionary(dictionary) if dictionary else {}
+        if not dictionary:
+            report("No dictionary: lemmas are tagged <NoLex>")
 
     def lookup(self, word):
         """Readings of word as a list of (lemma, "Feat Feat ...") tuples."""
@@ -390,7 +390,8 @@ def main(argv=None):
     parser.add_argument("words", nargs="*", help="default: one word per line on stdin")
     parser.add_argument("--regex-dir", default=DEFAULT_REGEX_DIR,
                         help="directory of the foma transducers")
-    parser.add_argument("--dictionary", help="TSV file of dictionary lemmas")
+    parser.add_argument("--dictionary", default=DEFAULT_DICTIONARY,
+                        help="TSV file of dictionary lemmas; '' for none")
     parser.add_argument("--no-relax", action="store_true",
                         help="skip the relaxed transducers (faster to load)")
     parser.add_argument("--old-orthography", action="store_true")

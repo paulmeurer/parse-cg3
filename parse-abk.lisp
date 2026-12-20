@@ -27,6 +27,14 @@
 (defparameter *abk-tokenizer* nil)
 (defparameter *abk-old-to-new-orth* nil)
 
+(defclass abnc-text (parsed-text)
+  ())
+
+;; without this, standalone parsing would skip the :after method below
+(defmethod text-class ((variety (eql :abk)))
+  'abnc-text)
+
+
 #+test
 (time (init-transducers :abk))
 
@@ -489,12 +497,17 @@
          (let ((hy-pos (position #\- lemma :from-end t :end (- (length lemma) 4))))
            (cond (hy-pos
                   (setf lemma (remove-if (lambda (c) (find c "-:·")) lemma :start (1+ hy-pos)))
-                  (remove-if (lambda (c) (find c "-:·")) lemma :start 3 :end hy-pos))
+                  ;; the hyphen may be that of the article, before position 3
+                  (if (> hy-pos 3)
+                      (remove-if (lambda (c) (find c "-:·")) lemma :start 3 :end hy-pos)
+                      lemma))
                  (t
                   word))))
         (t
          (remove-if (lambda (c) (find c "-:·")) lemma :start 3))))
 
+#+test
+(print (strip-segmentation :abk "а-не́и=не́и-ра" "Ишнеи-шнеиуа"))
 #+test
 (print (strip-segmentation :abk "а-маа́ҭ=маа́ҭ" "мааҭк-мааҭк"))
 #+test
@@ -673,6 +686,105 @@
                  "V Stat NonFin Pres Q S:3 IO:3SgNH Cop"))
         (t
          word)))
+
+
+;; postprocessing:
+;; swap head and dependent for copula constructions
+(defmethod process-text :after ((text abnc-text) (mode (eql :disambiguate))
+                                &key dependencies no-postprocessing &allow-other-keys)
+  ;; *text*
+  (when (and dependencies (not no-postprocessing))
+    (let ((subtoken-count (reduce #'+ (token-array text)
+                                  :key (lambda (token) (length (getf token :subtokens)))
+                                  :initial-value 0)))
+      ;; map self -> id
+      (initialize-depid-array text :subtoken-count subtoken-count)
+      (let (;;(depid-array (depid-array text)) ;; self -> id
+            (text-array (text-array text)))
+        (loop for token across text-array
+              when (equal (getf token :label) "XCOMP")
+              do (let* ((self (getf token :self))
+                        (parent (getf token :parent))
+                        (parent-dep (when (> parent -1)
+                                      (aref (depid-array text) parent)))
+                        (parent-id (getf parent-dep :token))
+                        (parent-token (cond ((null parent-dep)
+                                             nil)
+                                            ((> (ash parent-id -32) 0)
+                                             (nth (1- (ash parent-id -32))
+                                                  (getf (aref text-array (logand parent-id (- (ash 1 32) 1)))
+                                                        :subtokens)))
+                                            (t
+                                             (aref text-array parent-id)))))
+                   ;;(debug parent-dep)
+                   (when (and parent-dep
+                              (find-if (lambda (lemma)
+                                         ;;(debug lemma)
+                                         (string= lemma "а́кә-заа-ра")
+                                         ;; (find lemma '("а́кә·ха-ра" "а́кә-заа-ра") :test #'string=)
+                                         )
+                                       (getf parent-token :morphology)
+                                       :key #'car))
+                     (mapc (lambda (c) ;; children of the node
+                             (let* ((child-id (getf (aref (depid-array text) c) :token))
+                                    (child
+                                     (cond ((> (ash child-id -32) 0)
+                                            (nth (1- (ash child-id -32))
+                                                 (getf (aref text-array (logand child-id (- (ash 1 32) 1)))
+                                                       :subtokens)))
+                                           (t
+                                            (aref text-array child-id)))))
+                               ;;(print (list :child c :self self))
+                               (unless (= (getf child :parent) self)
+                                 (setf (getf child :parent) self))))
+                           (getf parent-dep :children))
+                     ;; swap parent and child
+                     (let ((tp (getf token :parent)))
+                       ;; (print (list :self self :token (getf token :self) :parent tp))
+                       (setf
+                        ;; let parent of old parent become parent of new parent
+                        (getf token :parent) (getf parent-token :parent)
+                        ;; same with labels
+                        (getf token :label) (getf parent-token :label)
+                        ;; let token become parent of old parent
+                        (getf parent-token :parent) tp
+                        ;; set label to COP resp. AUX
+                        (getf parent-token :label)
+                        "COP"))
+                     ;; necessary only if there is more than one swap to be done
+                     (initialize-depid-array text :subtoken-count subtoken-count)))
+              )
+        ;; fix comma attachment
+        (loop with right-parents = ()
+              for token across text-array
+              for i from 0
+              for comma = (and (equal (getf token :label) "PUNCT")
+                               (find (getf token :word) '("," "–" ";xxx") :test #'string=))
+              for self = (getf token :self)
+              when self
+              do (setf right-parents (delete-if (lambda (p) (< p self)) right-parents))
+              when (eql (getf token :parent) -1)
+              do (setf (getf token :label) "ROOT")
+              when comma
+              do ;; (print (list :self self :right right-parents))
+              (loop with done = nil
+                    for j from (1+ i) below (length text-array)
+                    for right-token = (aref text-array j)
+                    for right-self = (getf right-token :self)
+                    ;; while (listp right-token)
+                    do (cond ((find right-self right-parents)
+                              ;;(print (list (getf token :parent) :-> max-parent))
+                              (setf (getf token :parent) right-self
+                                    done t))
+                             ((and (integerp (getf right-token :parent))
+                                   (< (getf right-token :parent) self))
+                              ;;(print (list (getf token :parent) :->> (getf right-token :self)))
+                              (setf (getf token :parent) (getf right-token :self)
+                                    done t)))
+                    until done)
+              when (getf token :parent)
+              do (push (getf token :parent) right-parents))))))
+
 
 (process-run-function "init-abk-transducers"
                       (lambda ()
