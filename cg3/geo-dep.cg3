@@ -49,7 +49,7 @@ LIST CCompNoMarkV_IO = "შე·ცდილობ[ა]/ცად" ;
 
 LIST CCompNoMarkV_S =  "*·ჩენ[ა]/ჩან" "*·ტყობ[ა]/ტყ" ;
 
-LIST CCompIndSpeech = "და·ეჭვებ[ა]/ეჭვ" ;
+LIST CCompIndSpeech = "და·ეჭვებ[ა]/ეჭვ" "*·ხვეწ[ა]/ხვეწ" ;
 
 LIST CCompVtu = "*·ჩვენებ[ა]/ჩვენ" "მი·ხვდომ[ა]/ხვდ" "ცოდნ[ა]/ც" "გა·გებ[ა]/გ" ;
 
@@ -145,13 +145,20 @@ LIST QuoteVerb = "გონებ[ა]/გონ" "კითხვ[ა]/კი�
         "ბრძანებ[ა]/ბრძან" "თქუმ[ა]/თქუ"
         "მი·გებ[ა]/გ"
         "რქუმ[ა]/[ა]რქუ"
-        "უწყებ[ა]/უწყ" ;
+        "უწყებ[ა]/უწყ"
+        "პასუხობ[ა]/პასუხ"
+        "ნიშნებ[ა]/ნიშნ"
+         ;
 
 # change name!
 LIST SentenceFinalQuoteVerb = "გა·ფიქრებ[ა]/ფიქრ" "*·ყოლ[ა]/ყვ" "*·თქმ[ა]/უბნ" "წარმო·თქმ[ა]/თქვ"
                               "*·ცხადებ[ა]/ცხად" "თქმ[ა]/თქვ" "კითხვ[ა]/კითხ" "თქმ[ა]/თხ[ა]რ"
                               "გან·ცხადებ[ა]/ცხად" "უწყებ[ა]/უწყ"
-                              "*·კითხვ[ა]/კითხულ" "პასუხობ[ა]/პასუხ" "თქმ[ა]/მბობ" "მი·გებ[ა]/გ" "*·თქმ[ა]/თქვ" ;
+                              "*·კითხვ[ა]/კითხულ" "პასუხობ[ა]/პასუხ" "თქმ[ა]/მბობ" "მი·გებ[ა]/გ" "*·თქმ[ა]/თქვ"
+                              "შე·ვედრებ[ა]/ვედრ" "თხრობ[ა]/თხრ"
+                              "ა·ხსნ[ა]/ხს[ე]ნ" "გა·მეორებ[ა]/მეორ" ;
+                              
+LIST SentenceFinalQuoteVerbAdvcl = "გა·ჯავრებ[ა]/ჯავრ" "შემო·ღრენ[ა]/ღრინ" "შე·ღრენ[ა]/ღრინ" ;
 
 LIST SentenceFinalQuoteVerbZe = "ფიქრ·ი/ფიქრ" ;
 
@@ -925,7 +932,7 @@ WITH Neg - Pron
    MAP >ADVMOD:NEG (*) ;
 } ;
 
-LIST CJ = "როგორც" "ვითარცა" "ვითარცა-იგი" "ვითარცა-ესე" ;
+LIST CJ = "როგორც" "ვითარცა" "ვითარცა-იგი" "ვითარცა-ესე" "რაღა" ;
 
 WITH CJ + Cj
      (1* W)
@@ -1403,7 +1410,7 @@ WITH PP:თვის
 } ;
 
 WITH PP:თვის
-  IF (2 PastPart OR NegPart OR FutPart OR VN)
+  IF (2 PastPart OR NegPart OR FutPart )
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >OBL:IOBJ (*) ;
@@ -1835,6 +1842,13 @@ WITH V + IndSp
 WITH V
   IF (-1*w ("შინებ[ა]/შინ") BARRIER V)
      (1* IndSp BARRIER V)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >CCOMP (*) ;
+} ;
+
+WITH V + OPT
+  IF (-1*w ("შინებ[ა]/შინ") BARRIER V)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >CCOMP (*) ;
@@ -2343,8 +2357,10 @@ WITH PP:ში OR PP:თან OR PP:ზე OR PP:კენ OR PP:თვის
    MAP >XCOMP (*) ;
 } ;
 
+# TODO: check if left to Encl is participle! ½
 WITH PP:ში OR PP:თან OR PP:ზე OR PP:კენ OR Adv + Loc
-  IF (-1*w <AuxIntr> BARRIER (*) - Att - Adv LINK NONE c >XCOMP)
+  IF (-1*w <AuxIntr> # - Encl
+      BARRIER (*) - Att - Adv LINK NONE c >XCOMP)
      (NEGATE 1* NomHead BARRIER V OR @CLB)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
@@ -3467,7 +3483,8 @@ WITH A - Att + Sg + Nom
 } ;
 
 WITH NomHead - Neg - Int
-  IF (1*w S:Nom + S:3 + <AuxIntr> BARRIER CLB OR Comma OR PP OR Pron + Pers - Att
+  IF (1*w S:Nom + S:3 + <AuxIntr> BARRIER CLB OR Comma # OR PP
+      OR Pron + Pers - Att
       LINK NONE c # >XCOMP OR >XCOMP:AUX OR
            >NSUBJ)
      (NEGATE p (*)) {
@@ -3498,8 +3515,32 @@ WITH NomHead + Hum
    MAP >OBJ (*) ;
 } ;
 
+WITH Pron + Pers + 1 + Sg + Nom
+  IF (0* DO:Nom + DO:1Sg BARRIER CLB)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >OBJ (*) ;
+   SELECT Nom ;
+} ;
+
+WITH Pron + Pers + 2 + Sg + Nom
+  IF (0* DO:Nom + DO:2Sg BARRIER CLB)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >OBJ (*) ;
+   SELECT Nom ;
+} ;
+
 WITH Pron + Pers + 1 + Pl + Nom
   IF (0* DO:Nom + DO:1Pl BARRIER CLB)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >OBJ (*) ;
+   SELECT Nom ;
+} ;
+
+WITH Pron + Pers + 2 + Pl + Nom
+  IF (0* DO:Nom + DO:2Pl BARRIER CLB)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >OBJ (*) ;
@@ -3514,9 +3555,6 @@ WITH NomHead - Neg - Int
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >XCOMP (*) ;
 } ;
-
-
-
 
 LIST AuxTrans = <AuxTrans> <AuxTransHum> ;
 
@@ -4852,6 +4890,14 @@ WITH V
    MAP >ACL:RELCL (*) ;
 } ;
 
+WITH V
+  IF (lc* ("სად") + Rel
+      LINK -1*w ("ადგილ·ი") BARRIER Cj LINK c >DET)
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;   
+   MAP >ACL:RELCL (*) ;
+} ;
+
 # თვეში ერთხელ ერიკა დედას თმას უღებავს, რომლის დროსაც პატარა ფუნჯს ხმარობს
 WITH V
   IF (c N + Temp + Rel:ც # Pron + Rel - Rel:ც
@@ -4992,12 +5038,13 @@ WITH (*)
    MAP >OBL (*) ;
 } ;
 
+# მის გარდა არავინ
 WITH Pron + Pers
   IF (1* Pron + Neg BARRIER V)
      (1 ("გარდა") + Pp)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
-   MAP >OBL (*) ;
+   MAP >NMOD (*) ;
 } ;
 
 WITH (*)
@@ -5140,7 +5187,7 @@ WITH V + OPT
 } ;
 
 WITH W
-  IF (-1*w QuoteVerb BARRIER V LINK 1 Colon) # LINK 1 Dash OR Quote)
+  IF (-1*w QuoteVerb - VN BARRIER V LINK 1 Colon) # LINK 1 Dash OR Quote)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;   
    MAP >CCOMP:SPEECH (*) ;
@@ -5569,7 +5616,7 @@ WITH V
 
 # სიცოცხლეზე ფიქრი დაიწყო თუ არა, სოფის ისიც მოუვიდა აზრად.
 WITH V
- IF (0*w W BARRIER Dash LINK NEGATE c >CC)
+ IF (0*w W BARRIER Dash OR Colon LINK NEGATE c >CC)
     (c >MARK + ("თუ") LINK 1 ("<არა>"))
     (NEGATE c >CC + ("და"))
     (NEGATE p (*)) {
@@ -5711,6 +5758,16 @@ WITH V
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;
    MAP >CCOMP:SPEECH (*) ;
+} ;
+
+# – გავიგე! – შევუღრინე მეც.
+WITH V
+  IF (Scc V LINK 1*w V + SentenceFinalQuoteVerbAdvcl - OPT BARRIER Paren
+      LINK NONE c >OBJ OR >CCOMP:SPEECH OR >CCOMP OR >CC)
+     (NEGATE c >CC LINK -1* V) # not conjunct, but Cj allowed at sentence start
+     (NEGATE p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;
+   MAP >ADVCL:SPEECH (*) ;
 } ;
 
 WITH V

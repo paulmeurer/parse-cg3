@@ -106,6 +106,7 @@ STRICT-TAGS += 1 2 3 A Abbrev Abs Act Adv Advb Alpha Anim Anthr Aor
             >NMOD:PRED
             >OBL:AGENT
             >ADVCL
+            >ADVCL:SPEECH
             >ACL
             >NMOD:POSS
             >CCOMP
@@ -187,11 +188,11 @@ SET INDEF = (Pron SIndef) | (Pron Indef) ;
 LIST IndSp = Encl:IndSp1 Encl:IndSp2 Encl:IndSp3 ;
 
 # check this list
-o-LIST PrepOnly = "შემდგომად" "ვიდრე" "შემდგომად"
+om-LIST PrepOnly = "შემდგომად" "ვიდრე" "შემდგომად"
        	          "ნაცვლად" "თანახმად"
                   "მსგავსად" "წიაღ" ;
 
-o-LIST PrepPostp = "წინაშე" "შორის" "მიერ" ;
+om-LIST PrepPostp = "წინაშე" "შორის" "მიერ" ;
 
 om-SET PREP = PrepOnly + Pp OR PrepPostp + Pp ;
 
@@ -273,7 +274,7 @@ LIST PPP = PP:გან PP:და PP:დამ PP:დამი PP:დან
 LIST IOHumV = "და-ბარებ[ა]/ბარ" ;
 
 SET SubCj = ("რომ") OR ("რომე") OR ("როგორც") + Sub OR ("რათა") OR ("თუ") + Sub OR ("ვაითუ") OR
-            ("როცა") OR ("როდესაც") OR ("სანამ") OR ("თითქოს") OR ("თითქოსდა") OR ("თითქო") OR ("თუკი") OR
+            ("როცა") OR ("როდესაც") OR ("სანამ") OR ("თითქოს") + Cj OR ("თითქოსდა") OR ("თითქო") OR ("თუკი") OR
             ("რამდენადაც") OR ("რადგან") OR ("ვინაიდან") OR ("ვიდრე") OR ("თუმცა") + Cj OR ("თუმც") + Cj OR
             ("რაჲთა") OR ("ვითარმედ") OR ("ვინაჲთგან") OR
             # ("სად") OR
@@ -469,9 +470,9 @@ SELECT (<Name>) IF (NOT 0 Punct) ;
 # test
 # REMOVE Nom - Att ;
 
-# remove from morphology!
-REMOVE ("<ჩემს>") + Pers ;
-REMOVE ("<შენს>") + Pers ;
+# remove from morphology! NO! ჩემს წინ
+# REMOVE ("<ჩემს>") + Pers ;
+# REMOVE ("<შენს>") + Pers ;
 
 # remove derivations if they are in the main lexicon
 
@@ -620,6 +621,8 @@ REMOVE ("ნიშა") IF (0 ("ნიშ[ა]ნ·ი")) ;
 SELECT ("დედიდ[ა]") ;
 SELECT ("ერთიმეორ[ე]") + Pron ;
 
+SELECT ("მამიდ[ა]") ;
+
 SELECT ("ავ·ი") + A + Advb ; # ავად
 SELECT ("მიერ") ;
 SELECT ("კვლავ") + Adv ;
@@ -687,6 +690,7 @@ SELECT ("ცალ·ი") + A + Att IF (1 ("თვალ·ი") + N) ;
 REMOVE ("რაღაც") + Att IF (1 Punct) ;
 
 REMOVE ("წვერ·ი") + Prop ;
+REMOVE ("ღარ·ი") + Prop ;
 
 REMOVE ("არავ·ი") IF (0 ("არავინ")) ;
 
@@ -695,6 +699,8 @@ REMOVE ("ოქრო") + Prop ;
 REMOVE ("ოთხ·ი") + N ;
 
 SELECT ("შენისთანა") ;
+
+SELECT ("მამიდაჩემ·ი") + Hum ;
 
 REMOVE ("ჭერ·ი") + Prop ;
 
@@ -743,6 +749,9 @@ SELECT ("უაღრეს·ი") + A + Elat + Advb IF (1 A) ;
 SELECT ("რესტორ[ა]ნ·ი") ; # and not რესტორან·ი
 
 REMOVE ("ჩა·დენილ·ი/დენ") ; # mostly want ჩადენილ·ი/დენ
+
+REMOVE ("ალიონ·ი") + Prop + Place + PP:ზე ;
+REMOVE ("მუხლ·ი") + Prop + Place + PP:ზე ;
 
 SELECT ("მოგვიანებით") + Adv ;
 SELECT ("მოედ[ა]ნ·ი") ;
@@ -1248,7 +1257,7 @@ REMOVE (Range) ;
 
 n-SELECT Meas + $$CASE - Money
       IF (-1 Num) 
-         (1 $$CASE - Pron) ;
+         (1C $$CASE - Pron) ;
 
 # Adv/Advb disambiguation
 # ------------------------
@@ -1678,6 +1687,9 @@ n-REMOVE Temp + DGen + Nom IF (1 <AuxIntr>) ;
 #n-REMOVE DGen + Nom
 #    IF (0 Gen + L)
 #       (
+
+# ქეთოსთან
+n-REMOVE DGen + Dat + PP:თან ;
 
 # ან… და ან
 SELECT ("და") + @CLB
@@ -2764,6 +2776,11 @@ n-SELECT Place
 n-SELECT Hydr
     IF (-1 HydrQual) ;
 
+LIST HydrPoss = "ჭალ[ა]" "ხიდ·ი" ;
+
+n-SELECT Hydr + Gen
+    IF (1 HydrPoss) ;
+
 # n-SELECT Place + Guess + PP:ში ;
 
 # guessed words
@@ -3043,6 +3060,11 @@ n-SELECT ("თავის·ი") + Refl + $$CASE
     IF (1C NA + $$CASE OR Num + $$CASE) ;
 
 n-SELECT ("თავ·ი") + N IF (-1 N + Gen) ;
+
+LIST TaviNoun = "ა·წევ[ა]/წ[ევ]" "და·ქნევ[ა]/ქნ[ევ]" ;
+
+# todo: add more verbs taking თავი N
+n-SELECT ("თავ·ი") + N IF (1 TaviNoun) ;
 
 n-SELECT ("თავ·ი") + Refl ;
 
@@ -3496,6 +3518,9 @@ SELECT ("შე·ხედვ[ა]/ხედ") + <S-IO>
 SELECT ("ქცევ[ა]/ქც[ევ]")
     IF (0* Advb BARRIER CLB) ;
 
+# generalize?
+n-SELECT ("ნახვ[ა]/ნახ") + Perf IF (-1 Neg) ;
+
 # … contradicts this:
 # გიშოვნით
 SELECT <S-DO-IO> + IO:12
@@ -3511,7 +3536,7 @@ SELECT <S-IO> + Pass + IO:Dat + IO:3
 
 #  check this one
 SELECT <S-IO> + IO:Dat + IO:3
-    IF (0C V + AOR)
+    IF (0C V + AOR - ("თქმ[ა]/თხ[ა]რ")) # not უთხრა Opt
        (0 <S-DO-IO> + DO:Nom + DO:3)
        (NEGATE 0* Nom BARRIER CLB)
        (0* T:NPDat BARRIER CLB) ;
@@ -3835,6 +3860,7 @@ SELECT A + Quant + Dat # not Gen
 REMOVE Att + $$CASE
     IF (NOT 1 NOM)
        (NOT 1 Foreign)
+       (NOT 1 Num + Ord + $$CASE) # ჩამომჯდარ მეორე მეზობელს
        (NOT 1 Pron + Indef + $$CASE) # ბევრი ისეთი ხერხი
        (NOT 1 Pron + Dem + $$CASE) # მთელი ეს ფიქრი
        (NOT 1 Pron + Poss + $$CASE) # დღევანდელი ჩვენი მწერლობის
@@ -4104,7 +4130,7 @@ SELECT ("გარდა·ცვალებ[ა]/ცვალ" /<გარდ�
 SELECT (Ord Alpha) ;
 
 REMOVE IMPV
-    IF (1* IntMark) ;
+    IF (1* IntMark BARRIER V) ;
 
 REMOVE IMPV
     IF (-1 Int) ;
@@ -4431,6 +4457,7 @@ SELECT ("და·წყებ[ა]/წყ" Pass S:3Sg)
 SELECT ("და·ბარვ[ა]/ბარ") IF (-1 ("ბოსტ[ა]ნ·ი")) ;
 SELECT ("და·ბარებ[ა]/ბარ") ;
 
+SELECT ("*·კითხვ[ა]/კითხ") + MedAct ;
 
 # suppress დაძახვა (zwirnen)
 SELECT ("და·ძახებ[ა]/ძახ") ;
@@ -4505,6 +4532,8 @@ o-REMOVE ("წეს[ა]·ჲ" N) ;
 nm-REMOVE ("წეს[ა]" N) ;
 SELECT ("<მათთან>" "ის") ;
 SELECT ("დაწვრილებით") + Adv ;
+
+REMOVE ("მო·ხდ[ა]/ხდ") + N IF (-1 ("რ[ა]")) ;
 
 LIST XeliMeas = "ტამისამოს·ი" "ლოგინ·ი" ; # and more
 

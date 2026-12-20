@@ -382,11 +382,12 @@ LIST VSaying = "а-ҳәа-ра́" "а́·ҳәа-ра" "а́иц·ҳәа-ра" "�
 
 # LIST VSayingAdvcl = "а́зҵаа-ра" ;
 
-LIST PlNoun = "а́-жәлар" "а-мили́циа" "а-ҭаацәа́" "а-ҭаацәара́"
+LIST PlNoun = "а́-жәлар" "а-мили́циа" "а-ҭаацәа́" "а-ҭаацәара́" "а́-р"
               "а́-рахә" "а́-рахә=а́-шәахә" "а-ҿа́р" "а-уахьа́д" "а-шьамаҟа́" ;
 
 # ================================================ #
-  SECTION — Lexical disambiguation                 #
+  SECTION                                          #
+# Lexical disambiguation                           #
 # ================================================ #
 #
 # Phase 1: Hardcoded SELECT/REMOVE for specific lemmas.
@@ -1764,6 +1765,9 @@ SELECT ("а-ха́ан") IF (-1 HUMleft) ;
 
 SELECT ("а́а·на·га-ра") IF (-1 ("а-гәы́")) ;
 
+# сгәы иалоуп
+SELECT ("а́-ла-заа-ра") IF (-1 ("а-гәы́")) ;
+
 SELECT ("а́-л·ша-ра") IF (-1 Conj-I) ;
 
 # асахьақәа ранҵара илшеит
@@ -1787,6 +1791,9 @@ SELECT ("а́-ла-заа-ра")
        IF (-1 ("а-хәарҭара́")) ;
 
 SELECT ("а́-ла·к-ра") IF (-1 ("а-напы́")) ;
+
+# снапы исыркит
+SELECT ("а-р:к-ра́") IF (-1 ("а-напы́")) ;
 
 SELECT ("а-ҩа́ха-ра") IF (-1 ("а-напы́") OR ("а́-бла") OR ("а́-џьымшь")) ;
 
@@ -3842,6 +3849,7 @@ WITH Num + Mult
 #       ҟаҧшь → amod, head=аҧаҵа
 
 WITH NOPARENT Adj + <PreAdj>
+     | ("а-ҭа́кзыҧхықәу") # prelim, remove!
      IF (1C Noun OR ("хәыҷы́к") + Adv) # даҽа хәыҷык
         (NEGATE p (*)) {
    MAP >AMOD (*) ;
@@ -3895,6 +3903,7 @@ WITH NOPARENT ("зегьы́") + Quant
 
 WITH NOPARENT PP + Poss:3SgNH | ("нахы́с") | ("инаркны́")
      IF (-1 Noun + Sg + NH - Abs |
+         Noun + Org |
          Rel - QUEST |
          Pron + Dem |
          How |   # шыҟаз ахь
@@ -3910,6 +3919,15 @@ WITH NOPARENT PP + Poss:3SgNH | ("нахы́с") | ("инаркны́")
    SETPARENT (*) TO (jC1 (*)) ;
 } ;
 
+# 1941 инаркны
+WITH NOPARENT ("инаркны́")
+  IF (-1 Num + Card)
+        (NOT p (*)) {
+   MAP >CASE (*) ;
+   SETPARENT (*) TO (jC1 (*)) ;
+} ;
+
+
 # ашамҭаз еиҧш
 WITH NOPARENT ("а́иҧш") + PP + Poss:3SgNH
      IF (-1 Adv)
@@ -3920,7 +3938,7 @@ WITH NOPARENT ("а́иҧш") + PP + Poss:3SgNH
 
 WITH NOPARENT PP + Poss:3SgM | ("нахы́с")
      IF (-1 Noun + Sg + H - Abs - F |
-         Anthr + M - PP |
+         Anthr + M - PP | LastName |
          Rel - QUEST |
          Pron + Pers + 3Sg | # ??
          Pron + Pers + 3SgM |
@@ -4204,7 +4222,7 @@ WITH NOPARENT ("акы́р")
 # complement.  They carry S:3 (3rd person subject marker).
 
 # лхы акы азылур ҟалоит “sie kann sich etwas antun”
-WITH NOPARENT (“а́-ҟа·ла-ра”) + S:Ad
+WITH NOPARENT ("а́-ҟа·ла-ра") + S:Ad
   IF (-1 Conj-I) # OR WhEver)
      (NOT p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;
@@ -4301,6 +4319,42 @@ WITH ("а́-бна")
   SETPARENT SAFE (*) TO (jC1 (*)) ;
 } ;
 
+WITH ("а́-ҧса")
+  IF (1 ("а́-ҵла"))
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+} ;
+
+WITH ("а-қы́ҭа")
+  IF (1 ("а-нха́мҩа"))
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+} ;
+
+
+WITH ("февра́ль")
+  IF (1 ("а́-мза"))
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+} ;
+
+WITH ("а-хаҧы́ц")
+  IF (1 ("а-ҳақьы́м"))
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+} ;
+
+WITH ("а-ҭоуры́х")
+  IF (1 ("а-ҭынха́"))
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+} ;
+
 # direction?
 WITH ("а́дгьыл")
   IF (1 ("а-бжьа́ха"))
@@ -4340,6 +4394,22 @@ WITH ("а-ҧсшьа́рҭа")
   REMCOHORT IGNORED WITHCHILD (*) (*) ;
 } ;
 
+WITH ("а-џьа́р")
+  IF (1 ("а-са́хьа") - Det)
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+  REMCOHORT IGNORED WITHCHILD (*) (*) ;
+} ;
+
+WITH ("а-куро́рт")
+  IF (1 ("а́-қалақь") - Det)
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+  REMCOHORT IGNORED WITHCHILD (*) (*) ;
+} ;
+
 WITH ("а-кәа́ц")
   IF (1 ("а-жьхәҭа́"))
      (NOT p (*)) {
@@ -4358,6 +4428,30 @@ WITH ("а́-шәҭ")
 
 WITH ("а-нырха́га")
   IF (1 ("а́-цә"))
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+  REMCOHORT IGNORED WITHCHILD (*) (*) ;
+} ;
+
+WITH ("а-машьы́на")
+  IF (1 ("а́-мҩа"))
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+  REMCOHORT IGNORED WITHCHILD (*) (*) ;
+} ;
+
+WITH ("а-сове́т")
+  IF (1 ("а-ҳәынҭқа́рра") OR ("а́-мчра"))
+     (NOT p (*)) {
+  MAP >COMPOUND (*) ;
+  SETPARENT SAFE (*) TO (jC1 (*)) ;
+  REMCOHORT IGNORED WITHCHILD (*) (*) ;
+} ;
+
+WITH ("а-шәа́қь")
+  IF (1 ("а́-хәшә"))
      (NOT p (*)) {
   MAP >COMPOUND (*) ;
   SETPARENT SAFE (*) TO (jC1 (*)) ;
@@ -4416,6 +4510,16 @@ WITH Hum | Noun
    SETPARENT (*) TO (jC1 (*)) ;   
 } ;
 
+LIST PropPlaceModNoun = "а́-қалақь" "а-қы́ҭа" "а-баа́жә" ;
+
+# Варшава ақалақь (Варшава should be head?!) Todo: fix case attachment
+WITH PropPlaceModNoun + Det
+  IF (-1 Prop + Place)
+     (NOT p (*)) {
+   MAP >NMOD (*) ;
+   SETPARENT SAFE (*) TO (jC1 (*)) ;
+} ;
+
 # more!
 LIST Qual = "а-шәҟәыҩҩы́" "а-троцки́ст" "а́рҕьажәҩа" "а-ҩы́за" "а-ха́ҵа" "а-ҧҳа́" "а-ҧа́" "а-инспе́ктор" ;
 
@@ -4450,7 +4554,8 @@ WITH ("а-капита́н")
 # The pattern is repeated for each agreement class (3SgM, 3SgF, 3Pl, etc.)
 # to handle human masculine, feminine, and plural possessors.
 
-WITH NOPARENT Pron + Dem + Sg - POSTP | Noun - Pl - H - POSTP | VN - POSTP | Pron + NH
+WITH NOPARENT Pron + Dem + Sg - POSTP | Noun - Pl - H - POSTP | VN - POSTP
+     | Pron + NH | Pron + Pers + 3SgNH
   IF (1 Poss:3SgNH - >CASE)
      (NOT p (*)) {
     SETPARENT (*) TO (jC1 (*)) ;
@@ -4672,6 +4777,15 @@ WITH Prop + Place
    SETPARENT SAFE (*) TO (jC1 (*)) ;
 } ;
 
+# Варшава ақалақь (Варшава should be head?!) Todo: fix case attachment
+# see above
+WITH Prop + Place + FALSE
+  IF (1 PropPlaceModNoun + Det)
+     (NOT p (*)) {
+   MAP >NMOD (*) ;
+   SETPARENT SAFE (*) TO (jC1 (*)) ;
+} ;
+
 # баҭлыкак ашампанҩы
 WITH ("а-баҭлы́ка") # more!
   IF (1 Noun)
@@ -4806,11 +4920,20 @@ WITH NOPARENT Adv - ("а-хаҭа́")
    MAP >ADVMOD (*) ;
 } ;
 
+WITH ("а-хаҭа́") + Poss:3SgM
+  IF (-1 Hum - F)
+     (NOT p (*)) {
+  SETPARENT (*) TO (jC1 (*)) ;
+  MAP >ADVMOD (*) ;
+  REMCOHORT IGNORED WITHCHILD (*) (*) ;
+} ;  
+
 WITH ("а-хаҭа́") + Poss:3SgF
   IF (-1 Noun + F)
      (NOT p (*)) {
   SETPARENT (*) TO (jC1 (*)) ;
   MAP >ADVMOD (*) ;
+  REMCOHORT IGNORED WITHCHILD (*) (*) ;
 } ;  
 
 WITH NOPARENT ("иара́")
@@ -4842,7 +4965,8 @@ WITH NOPARENT Noun + EPOSTP | Adj + EPOSTP
 } ;
 
 # Уаҧхьа ишызбаз сзымдыруа
-WITH NOPARENT PP + Poss
+# Ҩынтә-хынтә ҳаидтәалеит
+WITH NOPARENT PP + Poss OR Num + Range + Mult
   IF (1* V | Pred | VN)
      (NOT p (*)) {
    MAP >OBL (*) ;
@@ -4922,7 +5046,8 @@ WITH NOPARENT Conj-I
 
 # add алшара?
 # сажәақәа иаргьы илшоит ашьақәырҕәҕәара.
-WITH NOPARENT Conj-I
+# Аҧсны дналс-ҩалсырц иҭаххеит
+WITH NOPARENT Conj-I OR Purp
   IF (1 ("а-ҭах·ха-ра́") + S:Ad)
      (NEGATE p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;
@@ -5205,7 +5330,8 @@ WITH NOPARENT Noun - EPOSTP OR Pron + Dem OR ("ус") OR Pron + Indef
 
 # Абри иоуп бзиа избо.
 WITH NOPARENT Noun + Hum - EPOSTP OR Pron + Dem
-  IF (1* ("а́кә-заа-ра") + IO:3SgM BARRIER CLB LINK NONE c >XCOMP)
+  IF (1* ("а́кә-заа-ра") + IO:3SgM BARRIER CLB OR V
+      LINK NONE c >XCOMP)
      (NEGATE c >CASE)
      (NOT p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;
@@ -5285,7 +5411,7 @@ WITH ("а-ҩы́за")
 } ;
 
 # Дад, иахьатәи ҳамш шҧоубои? – ҳәа.
-WITH Noun OR Anthr
+WITH Noun - Pred OR Anthr - Pred
   IF (2* VMain + AM:2 BARRIER V - Cnv)
      (1 Comma)
      (-1 Dash | Comma)
@@ -5541,6 +5667,14 @@ WITH NOPARENT Noun + H - M - Pl OR Anthr + F - Pl OR NF
    SETPARENT (*) TO (jC1 (*)) ;
 } ;
 
+# Варшава ақалақь архитекторцәа
+WITH NOPARENT Prop + Place
+  IF (1 PropPlaceModNoun LINK 1 Poss:3SgNH)
+     (NOT p (*)) {
+   MAP >NMOD:POSS (*) ;
+   SETPARENT (*) TO (jC1 (*)) ;
+} ;
+
 MAP >IOBJ TARGET VN
     IF (NEGATE 0 RELS)
        (p ("а-ҟәы́·ҵ-ра")) ;
@@ -5627,7 +5761,7 @@ WITH NOPARENT Adv - ("а-хаҭа́")
    SETPARENT (*) TO (jC1 (*)) ;
 } ;
 
-LIST PlaceNoun = "а́-шьха" "а́-қалақь" "а-қыҭа" "а-ҩны́" ;
+LIST PlaceNoun = "а́-шьха" "а́-қалақь" "а-қы́ҭа" "а-ҩны́" ;
 
 WITH NOPARENT N + PlaceNoun
   IF (1 ("а́-ҟа-заа-ра"))
@@ -5863,6 +5997,15 @@ WITH ("ҳәа́") + Quote
 WITH Noun
   IF (2 ("акгьы́") + Pron)
      (c Quote + >MARK)
+     (NOT p (*)) {
+   SETPARENT (*) TO (jC1 (*)) ;
+   MAP >NMOD (*) ;     
+} ;
+
+# Скурава ҳәа ажәла змаз
+WITH LastName
+  IF (2 ("а́-жәла"))
+     (1 ("ҳәа́"))
      (NOT p (*)) {
    SETPARENT (*) TO (jC1 (*)) ;
    MAP >NMOD (*) ;     
@@ -6407,7 +6550,7 @@ LIST PlaceOblVerb = "а́-ла·гыла-ра" "а́-ҟа-заа-ра" "аа-р�
 # specify verbs that can take a place obl
 # Аҧсны дынхон Базала зыхьӡыз нхаҩык.
 WITH Place OR PlaceNoun
-  IF (0* PlaceOblVerb - Abs)
+  IF (0* PlaceOblVerb - Abs BARRIER V)
      (NOT p (*)) {
   SETPARENT (*) TO (jC1 (*)) ;
   MAP >OBL (*) IF (p (*)) ;
@@ -6444,7 +6587,7 @@ WITH NOPARENT Hum - Pl - PP - Advb
 
 # LO
 
-WITH NOPARENT N - H - Pl - PP - Advb
+WITH NOPARENT N - H - Pl - PP - Advb OR Pron + Indef + NH + Sg
   IF (1**w LO:NonHum3Sg BARRIER BOP LINK NONE c >IOBJ:LO)
      (NOT p (*)) {
   MAP >IOBJ:LO (*) ;
@@ -6458,7 +6601,7 @@ WITH NOPARENT Rel - QUEST - PP - Advb
   SETPARENT (*) TO (jC1 (*)) ;
 } ;
 
-WITH NOPARENT N + H - PP - Advb
+WITH NOPARENT N + H - PP - Advb OR Pron + Pers + 3Sg
   IF (1**w LO:3SgM BARRIER BOP LINK NONE c >IOBJ:LO)
      (NOT p (*)) {
   MAP >IOBJ:LO (*) ;
@@ -7065,7 +7208,7 @@ WITH NOPARENT N + Hum - Pl + F | NF | Prop + Anthr + F - PP
    SETPARENT (*) TO (jC1 (*)) ;
 };
 
-WITH NOPARENT N + Hum - Pl - F | Prop + Anthr - F - PP
+WITH NOPARENT N + Hum - Pl - F | Prop + Anthr - F - PP | Pron + H + Sg + Det
    IF (-1*w S:3SgH OR S:3SgM BARRIER Comma LINK NONE c >NSUBJ)
       (NEGATE c >CASE) # obs: not NOT!
       (NOT p (*)) {
@@ -7209,7 +7352,7 @@ WITH NOPARENT N + Hum - Pl | Pron + Pers + 3SgF | Prop + F
    SETPARENT (*) TO (jC1 (*)) ;
 };
 
-WITH NOPARENT N - Hum - Pl | Pron + Pers + 3SgNH
+WITH NOPARENT N - Hum - Pl | Pron + Pers + 3SgNH | Pron + Indef + NH + Sg
    IF (-1*w LO:NonHum3Sg BARRIER Comma LINK NONE c >IOBJ:LO)
       (NOT p (*)) {
    MAP >IOBJ:LO (*) ;
@@ -7679,6 +7822,14 @@ WITH NOPARENT How
    SETPARENT (*) TO (jC1 (*)) ;
 } ;
 
+# уахьиз адгьыл
+WITH NOPARENT Where
+  IF (1* ("а́дгьыл") BARRIER V - Where)
+     (NOT p (*)) {
+   MAP >ACL (*) ;
+   SETPARENT (*) TO (jC1 (*)) ;
+} ;
+
 # саргьы исзымдырит амра ашәахәақәа сырблыр шалшоз
 WITH NOPARENT How
   IF (-1* ("а-ды́р-ра") + S:3 - S:Ad + Reln:Pot BARRIER CLB OR Comma)
@@ -7828,6 +7979,13 @@ WITH NOPARENT TempNoun
    SETPARENT (*) TO (jC1 (*)) ;
 } ;
 
+WITH NOPARENT TempNoun
+   IF (-1* VERB OR VN BARRIER CLBc OR V)
+      (NOT p (*)) {
+   MAP >OBL (*) ;
+   SETPARENT (*) TO (jC1 (*)) ;
+} ;
+
 WITH NOPARENT ("а́-шқәс")
    IF (1* VerbVN - >XCOMP:LO BARRIER CLB)
       (c ("зны") + >ADVMOD)
@@ -7964,6 +8122,9 @@ WITH Conj-I - Cop
 # the copula carries the focused constituent as its complement.
 # E.g. Афароуп сара сзызку 'To eat is what I am all about'
 #       → Rel clause attaches as csubj to the copula.
+
+# Det er en semantisk subjektegenskap å være gitt i konteksten og bli tilskrevet en egenskap. (Helge)
+
 
 # амла уаганы аҧсроуп иузыҧшу
 # Афароуп сара сзызку
