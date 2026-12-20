@@ -1,0 +1,892 @@
+{
+ "ნახევარი": {
+  "*": [
+   [
+    "ნახევ[ა]რ·ი",
+    "Num Frac Alpha Nom Sg"
+   ],
+   [
+    "ნახევ[ა]რ·ი",
+    "Num Frac Alpha Nom Att"
+   ],
+   [
+    "ნახევ[ა]რ·ი",
+    "Num Frac Alpha Inst Att"
+   ],
+   [
+    "ნახევ[ა]რ·ი",
+    "Num Frac Alpha Gen Att"
+   ]
+  ]
+ },
+ "და": {
+  "*": [
+   [
+    "და",
+    "Cj Coord @NC"
+   ],
+   [
+    "და",
+    "Cj Coord @CLB"
+   ],
+   [
+    "დ[ა]",
+    "N Hum Voc Sg"
+   ],
+   [
+    "დ[ა]",
+    "N Hum Qual Nom Att"
+   ],
+   [
+    "დ[ა]",
+    "N Hum Qual Inst Att"
+   ],
+   [
+    "დ[ა]",
+    "N Hum Qual Gen Att"
+   ],
+   [
+    "დ[ა]",
+    "N Hum Qual Erg Att"
+   ],
+   [
+    "დ[ა]",
+    "N Hum Qual Dat Att"
+   ],
+   [
+    "დ[ა]",
+    "N Hum Qual Advb Att"
+   ],
+   [
+    "დ[ა]",
+    "N Hum Nom Sg"
+   ]
+  ]
+ },
+ "მთელი": {
+  "*": [
+   [
+    "მთელ·ი",
+    "N Nom Sg"
+   ],
+   [
+    "მთელ·ი",
+    "A Quant Nom Sg"
+   ],
+   [
+    "მთელ·ი",
+    "A Quant Nom Att"
+   ],
+   [
+    "მთელ·ი",
+    "A Quant Inst Att"
+   ],
+   [
+    "მთელ·ი",
+    "A Quant Gen Att"
+   ],
+   [
+    "მთელ·ი",
+    "A Nom Sg"
+   ],
+   [
+    "მთელ·ი",
+    "A Nom Att"
+   ],
+   [
+    "მთელ·ი",
+    "A Inst Att"
+   ],
+   [
+    "მთელ·ი",
+    "A Gen Att"
+   ]
+  ]
+ },
+ "თუ": {
+  "*": [
+   [
+    "თუ",
+    "Cj Coord @NC"
+   ],
+   [
+    "თუ",
+    "Cj Coord @CLB"
+   ],
+   [
+    "თუ",
+    "Cj Sub"
+   ],
+   [
+    "თუ",
+    "Adv"
+   ]
+  ]
+ },
+ ",": {
+  "*": [
+   [
+    ",",
+    "Punct Comma @NC"
+   ],
+   [
+    ",",
+    "Punct Comma @CLB"
+   ]
+  ]
+ },
+ "დე": {
+  "*": [
+   [
+    "დე",
+    "Interj"
+   ],
+   [
+    "დე",
+    "NamePfx"
+   ]
+  ]
+ },
+ "ან": {
+  "*": [
+   [
+    "ან",
+    "Cj Coord @NC"
+   ],
+   [
+    "ან",
+    "Cj Coord @CLB"
+   ]
+  ]
+ },
+ "ანდა": {
+  "*": [
+   [
+    "ანდა",
+    "Cj Coord @NC"
+   ],
+   [
+    "ანდა",
+    "Cj Coord @CLB"
+   ]
+  ]
+ },
+ "თუმცა": {
+  "*": [
+   [
+    "თუმცა",
+    "Cj Sub"
+   ],
+   [
+    "თუმცა",
+    "Adv Sent"
+   ]
+  ]
+ },
+ "ანუ": {
+  "*": [
+   [
+    "ანუ",
+    "Cj Coord @NC"
+   ],
+   [
+    "ანუ",
+    "Cj Coord @CLB"
+   ]
+  ]
+ },
+ "თორემ": {
+  "*": [
+   [
+    "თორემ",
+    "Cj Coord @CLB"
+   ]
+  ]
+ },
+ "თითქოს": {
+  "*": [
+   [
+    "თითქოს",
+    "Cj Sub"
+   ],
+   [
+    "თითქოს",
+    "Adv Sent"
+   ]
+  ]
+ },
+ "თუნდა": {
+  "*": [
+   [
+    "თუნდა",
+    "Cj Sub"
+   ],
+   [
+    "თუნდა",
+    "Adv Sent"
+   ]
+  ]
+ },
+ "როს": {
+  "*": [
+   [
+    "როს",
+    "Cj Sub"
+   ],
+   [
+    "როს",
+    "Adv Int Temp"
+   ]
+  ]
+ },
+ "თუნდაც": {
+  "*": [
+   [
+    "თუნდაც",
+    "Cj Sub"
+   ],
+   [
+    "თუნდაც",
+    "Adv Sent"
+   ]
+  ]
+ },
+ "თუნდ": {
+  "*": [
+   [
+    "თუნდ",
+    "Cj Sub"
+   ],
+   [
+    "თუნდ",
+    "Adv Sent"
+   ]
+  ]
+ },
+ "თითქოსდა": {
+  "*": [
+   [
+    "თითქოსდა",
+    "Cj Sub"
+   ],
+   [
+    "თითქოსდა",
+    "Adv Sent"
+   ]
+  ]
+ },
+ "თითქო": {
+  "*": [
+   [
+    "თითქო",
+    "Cj Sub"
+   ],
+   [
+    "თითქო",
+    "Adv Sent"
+   ]
+  ]
+ },
+ "ხოლო": {
+  "*": [
+   [
+    "ხოლო",
+    "Cj Coord @NC"
+   ],
+   [
+    "ხოლო",
+    "Cj Coord @CLB"
+   ],
+   [
+    "ხოლ·ი",
+    "N Voc Sg NonStand"
+   ]
+  ]
+ },
+ "მაგრამ": {
+  "*": [
+   [
+    "მაგრამ",
+    "Cj Coord @CLB"
+   ],
+   [
+    "მაგრამ",
+    "Cj Coord @NC"
+   ]
+  ]
+ },
+ "მარა": {
+  "*": [
+   [
+    "მარა",
+    "Cj Coord @CLB"
+   ],
+   [
+    "მარა",
+    "Cj Coord @NC"
+   ]
+  ]
+ },
+ "არადა": {
+  "*": [
+   [
+    "არადა",
+    "Cj Coord @CLB"
+   ]
+  ]
+ },
+ "თანაც": {
+  "*": [
+   [
+    "თანაც",
+    "Adv Sent"
+   ]
+  ]
+ },
+ "ყოვლად": {
+  "*": [
+   [
+    "ყოვლად",
+    "Adv Deg"
+   ]
+  ]
+ },
+ "არარად": {
+  "*": [
+   [
+    "არარ[ა]",
+    "Pron Neg Nonhum Advb"
+   ]
+  ]
+ },
+ "რაც": {
+  "*": [
+   [
+    "რაც",
+    "Adv"
+   ],
+   [
+    "რაც",
+    "Cj Sub"
+   ],
+   [
+    "რ[ა]",
+    "Pron Rel Nonhum Nom Rel:ც"
+   ],
+   [
+    "რ[ა]",
+    "Pron Int Nonhum Nom Rel:ც"
+   ]
+  ]
+ },
+ "რის": {
+  "*": [
+   [
+    "რის·ი",
+    "Pron Poss Rel Nonhum Dat Att"
+   ],
+   [
+    "რის·ი",
+    "Pron Poss Rel Nonhum Advb Att"
+   ],
+   [
+    "რის·ი",
+    "Pron Poss Int Nonhum Dat Att"
+   ],
+   [
+    "რის·ი",
+    "Pron Poss Int Nonhum Advb Att"
+   ],
+   [
+    "რ[ე]",
+    "N Rare Gen Sg"
+   ],
+   [
+    "რ[ა]",
+    "Pron Int Nonhum Gen"
+   ],
+   [
+    "რ[ა]",
+    "Pron Rel Nonhum Gen"
+   ]
+  ]
+ },
+ "რამ": {
+  "*": [
+   [
+    "რ[ა]",
+    "Pron Int Nonhum Erg"
+   ],
+   [
+    "რამ",
+    "Pron SIndef Nonhum Nom"
+   ],
+   [
+    "რამ",
+    "A Voc Sg"
+   ],
+   [
+    "რამ",
+    "A Nom Sg"
+   ],
+   [
+    "რამ",
+    "A Nom Att"
+   ],
+   [
+    "რამ",
+    "A Inst Att"
+   ],
+   [
+    "რამ",
+    "A Gen Att"
+   ],
+   [
+    "რამ",
+    "A Erg Att"
+   ],
+   [
+    "რამ",
+    "A Dat Att"
+   ],
+   [
+    "რამ",
+    "A Advb Att"
+   ]
+  ]
+ },
+ "როდია": {
+  "*": [
+   [
+    "როდი",
+    "Adv Neg Encl:Aux"
+   ]
+  ]
+ },
+ "წიწასწარ": {
+  "*": [
+   [
+    "წინასწარ",
+    "Adv"
+   ]
+  ]
+ },
+ "ქვეშიდან": {
+  "*": [
+   [
+    "ქვეშიდან",
+    "Pp <Gen>"
+   ],
+   [
+    "ქვეშიდან",
+    "Adv Loc"
+   ]
+  ]
+ },
+ "ნინააღმდეგ": {
+  "*": [
+   [
+    "წინააღმეგ",
+    "Pp <Gen>"
+   ]
+  ]
+ },
+ "რომელ": {
+  "*": [
+   [
+    "რომ[ე]ლ·ი",
+    "Pron Rel Gen Att <OldPl>"
+   ],
+   [
+    "რომ[ე]ლ·ი",
+    "Pron Int Gen Att <OldPl>"
+   ],
+   [
+    "რომ[ე]ლ·ი",
+    "Pron Rel Dat Att"
+   ],
+   [
+    "რომ[ე]ლ·ი",
+    "Pron Int Dat Att"
+   ],
+   [
+    "რომ[ე]ლ·ი",
+    "Pron Rel Advb Att"
+   ],
+   [
+    "რომ[ე]ლ·ი",
+    "Pron Int Advb Att"
+   ]
+  ]
+ },
+ "იმაზე": {
+  "*": [
+   [
+    "ის",
+    "Pron Pers 3 Dat Sg PP PP:ზე"
+   ],
+   [
+    "ის",
+    "Pron Dem Dat Sg PP PP:ზე"
+   ]
+  ]
+ },
+ "რაღაა": {
+  "*": [
+   [
+    "რაღ[ა]",
+    "Pron Int Nonhum Nom Encl:Aux"
+   ]
+  ]
+ },
+ "რაღა": {
+  "*": [
+   [
+    "რაღ[ა]",
+    "Pron Int Nonhum Nom"
+   ],
+   [
+    "რაღა",
+    "Interj"
+   ],
+   [
+    "რაღა",
+    "Cj Sub"
+   ]
+  ]
+ },
+ "ეს": {
+  "*": [
+   [
+    "ეს",
+    "Pron Dem Nom Sg"
+   ],
+   [
+    "ეს",
+    "Pron Dem Nom Att"
+   ],
+   [
+    "ეს",
+    "Adv Sent"
+   ]
+  ]
+ },
+ "მას": {
+  "ng": [
+   [
+    "ის",
+    "Pron Pers 3 Dat Sg"
+   ]
+  ]
+ },
+ "მათ": {
+  "og": [
+   [
+    "მათ·ი",
+    "Pron Poss Poss3Pl Gen Att <OldPl>"
+   ],
+   [
+    "მათ·ი",
+    "Pron Poss Poss3Pl Dat Att"
+   ],
+   [
+    "მათ·ი",
+    "Pron Poss Poss3Pl Advb Att"
+   ],
+   [
+    "მად",
+    "Adv Mann Dialect"
+   ],
+   [
+    "ის",
+    "Pron Pers 3 Gen Pl"
+   ],
+   [
+    "ის",
+    "Pron Pers 3 Erg Pl"
+   ],
+   [
+    "ის",
+    "Pron Pers 3 Dat Pl"
+   ],
+   [
+    "იგი",
+    "Pron Dem Gen Pl"
+   ],
+   [
+    "იგი",
+    "Pron Dem Erg Pl"
+   ],
+   [
+    "იგი",
+    "Pron Dem Dat Pl"
+   ]
+  ],
+  "*": [
+   [
+    "მათ·ი",
+    "Pron Poss Poss3Pl Gen Att <OldPl>"
+   ],
+   [
+    "მათ·ი",
+    "Pron Poss Poss3Pl Dat Att"
+   ],
+   [
+    "მათ·ი",
+    "Pron Poss Poss3Pl Advb Att"
+   ],
+   [
+    "მად",
+    "Adv Mann Dialect"
+   ],
+   [
+    "ის",
+    "Pron Pers 3 Gen Pl"
+   ],
+   [
+    "ის",
+    "Pron Pers 3 Erg Pl"
+   ],
+   [
+    "ის",
+    "Pron Pers 3 Dat Pl"
+   ]
+  ]
+ },
+ "მაგ": {
+  "*": [
+   [
+    "ეგ",
+    "Pron Dem Nom"
+   ],
+   [
+    "ეგ",
+    "Pron Dem Inst Att"
+   ],
+   [
+    "ეგ",
+    "Pron Dem Gen Att"
+   ],
+   [
+    "ეგ",
+    "Pron Dem Erg Att"
+   ],
+   [
+    "ეგ",
+    "Pron Dem Dat Att"
+   ],
+   [
+    "ეგ",
+    "Pron Dem Advb Att"
+   ]
+  ]
+ },
+ "იგი": {
+  "*": [
+   [
+    "იგი",
+    "Pron Pers 3 Nom Sg"
+   ],
+   [
+    "იგი",
+    "Pron Dem Nom Sg"
+   ],
+   [
+    "იგი",
+    "Pron Dem Nom Att"
+   ]
+  ]
+ },
+ "აგი": {
+  "*": [
+   [
+    "აგი",
+    "Pron Dem Nom Sg"
+   ],
+   [
+    "აგი",
+    "Pron Dem Nom Att"
+   ]
+  ]
+ },
+ "აგინი": {
+  "*": [
+   [
+    "აგი",
+    "Pron Dem Nom Pl"
+   ]
+  ]
+ },
+ "ვინმე": {
+  "*": [
+   [
+    "ვინმე",
+    "Pron SIndef Hum Nom"
+   ],
+   [
+    "ვინმე",
+    "Pron SIndef Hum Nom Att"
+   ],
+   [
+    "ვინმე",
+    "Pron SIndef Hum Gen Att"
+   ],
+   [
+    "ვინმე",
+    "Pron SIndef Hum Erg Att"
+   ],
+   [
+    "ვინმე",
+    "Pron SIndef Hum Dat Att"
+   ],
+   [
+    "ვინმე",
+    "Pron SIndef Hum Inst Att"
+   ],
+   [
+    "ვინმე",
+    "Pron SIndef Hum Advb Att"
+   ]
+  ]
+ },
+ "ერთი": {
+  "*": [
+   [
+    "ერთ·ი",
+    "Num Card Alpha Nom Sg"
+   ],
+   [
+    "ერთ·ი",
+    "Num Card Alpha Nom Att"
+   ],
+   [
+    "ერთ·ი",
+    "Num Card Alpha Gen Att"
+   ],
+   [
+    "ერთ·ი",
+    "Num Card Alpha Inst Att"
+   ],
+   [
+    "ერთი",
+    "Adv"
+   ],
+   [
+    "ერთი",
+    "Interj"
+   ]
+  ]
+ },
+ "შეიძლება": {
+  "*": [
+   [
+    "შე·ძლებ[ა]/ძლ",
+    "V Pass Pres Pv <S> <S:Nom> S:3Sg"
+   ],
+   [
+    "შეიძლება",
+    "Modal"
+   ]
+  ]
+ },
+ "კ.": {
+  "*": [
+   [
+    "კ.",
+    "N Prop Anthr Abbrev Nom"
+   ]
+  ]
+ },
+ "იმათგანი": {
+  "*": [
+   [
+    "იმათგან·ი",
+    "Pron Par Nom"
+   ]
+  ]
+ },
+ "მათგანი": {
+  "*": [
+   [
+    "მათგან·ი",
+    "Pron Par Nom"
+   ]
+  ]
+ },
+ "კ-ს": {
+  "*": [
+   [
+    "კ.",
+    "N Prop Anthr Abbrev Dat"
+   ]
+  ]
+ },
+ "კ-მ": {
+  "*": [
+   [
+    "კ.",
+    "N Prop Anthr Abbrev Erg"
+   ]
+  ]
+ },
+ "ვინა": {
+  "*": [
+   [
+    "ვინ",
+    "Pron Int Hum Nom L"
+   ],
+   [
+    "ვინ",
+    "Pron Int Hum Erg L"
+   ]
+  ]
+ },
+ "ეწვიენ": {
+  "*": [
+   [
+    "წვევ[ა]/წვ",
+    "V PassAor <S-IO> <S:Nom> <IO:Dat> S:3Pl IO:3"
+   ]
+  ]
+ },
+ "ჰერ": {
+  "*": [
+   [
+    "ჰერ",
+    "N Hum Qual Nom Att Foreign"
+   ],
+   [
+    "ჰერ",
+    "N Hum Qual Inst Att Foreign"
+   ],
+   [
+    "ჰერ",
+    "N Hum Qual Gen Att Foreign"
+   ],
+   [
+    "ჰერ",
+    "N Hum Qual Erg Att Foreign"
+   ],
+   [
+    "ჰერ",
+    "N Hum Qual Dat Att Foreign"
+   ],
+   [
+    "ჰერ",
+    "N Hum Qual Advb Att Foreign"
+   ],
+   [
+    "ჰერ",
+    "N Hum Voc Sg Foreign"
+   ]
+  ]
+ },
+ "მსგავსად": {
+  "og": [
+   [
+    "მსგავსად",
+    "Pp <Gen>"
+   ]
+  ]
+ }
+}

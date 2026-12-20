@@ -19,13 +19,15 @@ Requires Clozure CCL 1.13, CG-3 (`vislcg3` on the PATH and its library), and Xer
 - A logical host `projects:` must point to `quicklisp/local-projects` (see `dot.ccl-init.lisp`). Data is read through it at load time, also from sibling projects.
 - `parse-cg3` and `parse-cg3-foma` each define the `PARSE` package (nickname `KP`), so use only one backend per image.
 - Transducers load in a background thread after quickload. Parsing works once it has printed `:done`.
-- Loading `parse-kat.lisp` requires the guessed-verb transducer, loading `parse-abk.lisp` requires `projects:abnc;sorted-features.txt`.
+- Loading `parse-kat.lisp` requires the guessed-verb transducer, loading `parse-abk.lisp` requires `sorted-features-abk.txt`.
 
 | Data | Location |
 |---|---|
-| Georgian transducers, foma | `regex/` here (untracked, large) |
+| Georgian transducers, foma | `regex/kat/` here (untracked, large) |
+| Abkhaz transducers, foma (Python port) | `regex/abk/` here (untracked, large) |
 | Georgian transducers, Xerox | `projects:georgian-morph;regex;` |
-| Abkhaz transducers, tokenizer, feature order | `projects:abnc;` |
+| Abkhaz transducers, Xerox, and tokenizer | `projects:abnc;` |
+| Abkhaz feature order | `sorted-features-abk.txt` |
 | UD feature maps | `feature-names-kat.tsv`, `feature-names-abk.tsv` |
 | Tmesis particles, suppressed features (optional) | `projects:gnc;` |
 
@@ -81,7 +83,9 @@ Readings hard-coded in `lookup-morphology :kat` override the FST, so check there
 
 ## Python port
 
-`python/lookup_abk.py` (Python 3.9+) ports `lookup-morphology :abk`, reading foma builds of the transducers from `../abnc/`. Keep it in step with `parse-abk.lisp`, including the sort: the Lisp predicate is not a consistent order, so the module reproduces CCL's merge sort. libfoma needs `python/foma-large-net.patch` for nets over 2 GB.
+`python/lookup_abk.py` (Python 3.9+) ports `lookup-morphology :abk`, reading foma builds of the transducers from `regex/abk/` and the feature order from `sorted-features-abk.txt`, which `parse-abk.lisp` reads too. Keep it in step with `parse-abk.lisp`, including the sort: the Lisp predicate is not a consistent order, so the module reproduces CCL's merge sort. libfoma needs `python/foma-large-net.patch` for nets over 2 GB.
+
+`python/lookup_kat.py` ports `lookup-morphology :kat` (all varieties, without the guess tables), following the Xerox backend; it reads `regex/kat/*.foma`, which must be rebuilt when the transducers change. The hard-coded readings are generated into `python/kat_overrides.json`: after editing them in `parse-kat.lisp`, run `python3 python/gen_kat_overrides.py`.
 
 ## CG3 grammars
 

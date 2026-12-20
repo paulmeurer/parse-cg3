@@ -1,8 +1,9 @@
 """Abkhaz morphological lookup: a Python port of lookup-morphology :abk.
 
 The reference implementation is parse-abk.lisp; keep the two in step.
-Transducers are the foma builds in the abnc project, read through libfoma,
-so no Xerox software is needed.  The verb networks are larger than 2 GB
+Transducers are the foma builds in ../regex/abk/, read through libfoma, so no
+Xerox software is needed.  The feature order comes from
+../sorted-features-abk.txt.  The verb networks are larger than 2 GB
 uncompressed, which libfoma 0.9.18 cannot read: apply foma-large-net.patch
 to foma, or point LIBFOMA to a patched build.
 
@@ -24,8 +25,9 @@ import sys
 import time
 from pathlib import Path
 
-# parse-cg3 and abnc are sibling directories
-DEFAULT_ABNC_DIR = Path(__file__).resolve().parents[2] / "abnc"
+DEFAULT_REGEX_DIR = Path(__file__).resolve().parents[1] / "regex" / "abk"
+# shared with parse-abk.lisp
+FEATURE_ORDER_FILE = Path(__file__).resolve().parents[1] / "sorted-features-abk.txt"
 
 ACUTE = "\u0301"
 _STRIPPED_CHARS = str.maketrans("", "", "ՙ‹›{}\\|")
@@ -230,9 +232,10 @@ class AbkhazAnalyzer:
     a while, so progress is reported on stderr unless progress=False.
     """
 
-    def __init__(self, abnc_dir=DEFAULT_ABNC_DIR, dictionary=None, relax=True,
-                 old_orthography=False, progress=True):
-        abnc_dir = Path(abnc_dir)
+    def __init__(self, dictionary=None, relax=True,
+                 old_orthography=False, progress=True,
+                 regex_dir=DEFAULT_REGEX_DIR):
+        regex_dir = Path(regex_dir)
         base = ["abkhaz-verb", "abkhaz-noun"]
         relaxed = ["abkhaz-verb-relax", "abkhaz-noun-relax",
                    "abkhaz-redup"] if relax else []
@@ -247,7 +250,7 @@ class AbkhazAnalyzer:
         nets = {}
         start = time.monotonic()
         for number, name in enumerate(names, 1):
-            path = abnc_dir / (name + ".foma")
+            path = regex_dir / (name + ".foma")
             size = path.stat().st_size / 1e6
             report("Loading %d/%d %s (%.0f MB) ... " % (number, len(names), name, size),
                    end="")
@@ -259,7 +262,7 @@ class AbkhazAnalyzer:
         self.base = [nets[name] for name in base]
         self.relaxed = [nets[name] for name in relaxed]
         self.old_to_new = nets[orthography[0]] if orthography else None
-        self.feature_order = load_feature_order(abnc_dir / "sorted-features.txt")
+        self.feature_order = load_feature_order(FEATURE_ORDER_FILE)
         self.dictionary = load_dictionary(dictionary) if dictionary else {}
 
     def lookup(self, word):
@@ -385,7 +388,8 @@ class AbkhazAnalyzer:
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Abkhaz morphological lookup")
     parser.add_argument("words", nargs="*", help="default: one word per line on stdin")
-    parser.add_argument("--abnc-dir", default=DEFAULT_ABNC_DIR)
+    parser.add_argument("--regex-dir", default=DEFAULT_REGEX_DIR,
+                        help="directory of the foma transducers")
     parser.add_argument("--dictionary", help="TSV file of dictionary lemmas")
     parser.add_argument("--no-relax", action="store_true",
                         help="skip the relaxed transducers (faster to load)")
@@ -394,10 +398,11 @@ def main(argv=None):
                         help="no progress output while loading")
     args = parser.parse_args(argv)
 
-    analyzer = AbkhazAnalyzer(args.abnc_dir, args.dictionary,
+    analyzer = AbkhazAnalyzer(args.dictionary,
                               relax=not args.no_relax,
                               old_orthography=args.old_orthography,
-                              progress=not args.quiet)
+                              progress=not args.quiet,
+                              regex_dir=args.regex_dir)
     for word in args.words or (line.strip() for line in sys.stdin):
         if not word:
             continue
