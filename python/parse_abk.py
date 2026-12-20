@@ -357,15 +357,32 @@ def _attach_commas(tokens):
 # Command line
 # ----------------------------------------------------------------------
 
-def write_tokens(tokens, stream, dependencies=False, show_all=False):
-    """CG stream format; removed readings are prefixed by ";"."""
+def write_tokens(tokens, stream, dependencies=False, show_all=False,
+                 split=False):
+    """CG stream format; removed readings are prefixed by ";".
+
+    By default every word is written as it stands in the text, with the
+    readings of the host only.  With split=True the clitics that the grammar
+    adds are cohorts of their own, and "_" marks on host and clitic show
+    where the two were joined.
+    """
+    links = {}  # id(node) -> (id, head, label), where dependencies are shown
+    if dependencies:
+        links = _split_links(tokens) if split else _joined_links(tokens)
     for token in tokens:
-        for node in [token] + token.subtokens:
-            line = '"<%s>"' % node.word
-            if dependencies and node.id is not None:
-                line += " #%d->%d" % (node.id, node.head)
-                if node.label:
-                    line += " " + node.label
+        nodes = [token]
+        words = [token.word]
+        if split and token.subtokens:
+            nodes += token.subtokens
+            words = [conllu_abk.surface_forms(token)[0]]
+            words += [s.word for s in token.subtokens]
+        for node, word in zip(nodes, words):
+            line = '"<%s>"' % word
+            if id(node) in links:
+                number, head, label = links[id(node)]
+                line += " #%d->%d" % (number, head)
+                if label:
+                    line += " " + label
             print(line, file=stream)
             for reading in node.readings:
                 if reading.discarded and not show_all:
@@ -375,12 +392,39 @@ def write_tokens(tokens, stream, dependencies=False, show_all=False):
                       file=stream)
 
 
+def _split_links(tokens):
+    return {id(node): (node.id, node.head, node.label)
+            for token in tokens for node in [token] + token.subtokens
+            if node.id is not None}
+
+
+def _joined_links(tokens):
+    """Dependencies between words, a clitic counting as part of its host.
+
+    The word takes head and label from the node of the two that is attached
+    outside them, and ids are renumbered.
+    """
+    groups = [[token] + token.subtokens for token in tokens
+              if token.id is not None]
+    number = {node.id: n for n, group in enumerate(groups, 1) for node in group}
+    links = {}
+    for n, group in enumerate(groups, 1):
+        inside = {node.id for node in group}
+        top = next((node for node in group if node.head not in inside),
+                   group[0])
+        links[id(group[0])] = (n, number.get(top.head, -1), top.label)
+    return links
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Parse Abkhaz text")
     parser.add_argument("text", nargs="*", help="default: stdin")
     parser.add_argument("-d", "--dependencies", action="store_true")
     parser.add_argument("-a", "--all", action="store_true",
                         help="also show the removed readings")
+    parser.add_argument("-s", "--split", action="store_true",
+                        help="CG output: write added clitics as cohorts of "
+                             "their own (CoNLL-U always splits)")
     parser.add_argument("-c", "--conllu", action="store_true",
                         help="CoNLL-U output with UD features (implies -d)")
     parser.add_argument("--xpos", action="store_true",
@@ -408,7 +452,8 @@ def main(argv=None):
     if args.conllu:
         conllu_abk.write_conllu(tokens, sys.stdout, xpos=args.xpos)
     else:
-        write_tokens(tokens, sys.stdout, args.dependencies, args.all)
+        write_tokens(tokens, sys.stdout, args.dependencies, args.all,
+                     args.split)
 
 
 if __name__ == "__main__":

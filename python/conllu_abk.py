@@ -174,7 +174,7 @@ def _postag(morph):
                     if f and not any(c in f for c in ">@$"))
 
 
-def _surface_forms(token):
+def surface_forms(token):
     """FORM of a token and of its subtokens (added cohorts).
 
     The word is cut where the subtokens' words are found in it.
@@ -210,7 +210,7 @@ def _nodes(tokens):
     for i, token in enumerate(tokens):
         if token.id is None:
             continue
-        forms = _surface_forms(token)
+        forms = surface_forms(token)
         if token.mwe:
             forms[0] = " ".join([forms[0]] + [t.word for t in
                                               tokens[i + 1:i + token.mwe]])
