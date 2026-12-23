@@ -190,7 +190,13 @@ class GeorgianAnalyzer:
             raise ValueError("transducers for %s are not loaded" % variety)
 
         stripped = word.translate(_STRIPPED_CHARS)
-        net, readings = self._first_analysis(_CASCADES[variety], stripped)
+        cascade = _CASCADES[variety]
+        if " " in stripped:
+            # two- and three-word expressions: the Xerox pattern nets do not
+            # match a space, the foma ones would accept any word sequence
+            cascade = tuple(name for name in cascade
+                            if name not in ("georgian-guessed", "foreign-morph"))
+        net, readings = self._first_analysis(cascade, stripped)
         og_readings = ""
         if variety in ("xm", "hm"):
             og_readings = "\n".join(self._first_analysis(_OG, stripped)[1])

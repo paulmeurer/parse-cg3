@@ -15,6 +15,8 @@ Where Lisp loses words or writes invalid values, this differs on purpose:
 
 from pathlib import Path
 
+from cg3_disambiguate import surface_forms
+
 FEATURE_NAMES_FILE = Path(__file__).resolve().parents[1] / "feature-names-abk.tsv"
 _COPULA = "а\u0301кә-заа-ра"
 
@@ -172,28 +174,6 @@ def split_clitic(word, is_copula):
 def _postag(morph):
     return "_".join(f for f in morph.split(" ")
                     if f and not any(c in f for c in ">@$"))
-
-
-def surface_forms(token):
-    """FORM of a token and of its subtokens (added cohorts).
-
-    The word is cut where the subtokens' words are found in it.
-    """
-    word = token.word
-    if not token.subtokens:
-        return [word]
-
-    def find(subtoken):
-        start = word.rfind(subtoken.word[1:])
-        return start if start >= 0 else None
-
-    first = find(token.subtokens[0])
-    forms = [word[:first] + "_"]
-    for n, subtoken in enumerate(token.subtokens):
-        rest = token.subtokens[n + 1:]
-        end = len(word) - sum(len(s.word) - 1 for s in rest) if rest else None
-        forms.append("_" + word[find(subtoken) or 0:end])
-    return forms
 
 
 def _main_reading(node):
