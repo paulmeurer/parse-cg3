@@ -11,6 +11,7 @@ text.
 Usage:
     python3 parse_kat.py "სახლი დიდია."
     python3 parse_kat.py -v og --dependencies < text.txt
+    python3 parse_kat.py --conllu < text.txt > text.conllu
 
     from parse_kat import GeorgianParser
     parser = GeorgianParser(varieties=("ng",))
@@ -19,6 +20,7 @@ Usage:
               [(r.lemma, r.features) for r in token.selected()])
 
 Differences from the Lisp system:
+ - CoNLL-U output is in conllu_kat.py;
  - the guess tables of the two-pass file parser are not supported (nor in
    lookup_kat.py);
  - the Lisp code takes the features of a disambiguated reading from the 4th
@@ -34,6 +36,7 @@ import sys
 from pathlib import Path
 
 import cg3
+import conllu_kat
 import lookup_abk
 from cg3_disambiguate import (Disambiguator, Reading, Token,
                               attach_commas, normalize_token, write_tokens)
@@ -343,6 +346,10 @@ def main(argv=None):
                         help="also show the removed readings")
     parser.add_argument("-s", "--split", action="store_true",
                         help="write added clitics as cohorts of their own")
+    parser.add_argument("-c", "--conllu", action="store_true",
+                        help="CoNLL-U output with UD features (implies -d)")
+    parser.add_argument("--xpos", action="store_true",
+                        help="with --conllu: fill the XPOS column")
     parser.add_argument("--no-postprocessing", action="store_true",
                         help="keep the trees as the grammar built them")
     parser.add_argument("--regex-dir", default=DEFAULT_REGEX_DIR,
@@ -356,9 +363,12 @@ def main(argv=None):
     georgian = GeorgianParser((args.variety,), regex_dir=args.regex_dir,
                               tmesis=args.tmesis, progress=not args.quiet)
     text = " ".join(args.text) if args.text else sys.stdin.read()
-    tokens = georgian.parse(text, args.variety, args.dependencies,
+    tokens = georgian.parse(text, args.variety, args.dependencies or args.conllu,
                             not args.no_postprocessing)
-    write_tokens(tokens, sys.stdout, args.dependencies, args.all, args.split)
+    if args.conllu:
+        conllu_kat.write_conllu(tokens, sys.stdout, xpos=args.xpos)
+    else:
+        write_tokens(tokens, sys.stdout, args.dependencies, args.all, args.split)
 
 
 if __name__ == "__main__":

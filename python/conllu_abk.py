@@ -13,9 +13,10 @@ Where Lisp loses words or writes invalid values, this differs on purpose:
   above it) is written; Lisp omits it.
 """
 
+import sys
 from pathlib import Path
 
-from cg3_disambiguate import surface_forms
+import conllu
 
 FEATURE_NAMES_FILE = Path(__file__).resolve().parents[1] / "feature-names-abk.tsv"
 _COPULA = "а\u0301кә-заа-ра"
@@ -171,115 +172,19 @@ def split_clitic(word, is_copula):
     return word, None
 
 
-def _postag(morph):
-    return "_".join(f for f in morph.split(" ")
-                    if f and not any(c in f for c in ">@$"))
+def normalize_lemma(lemma, morph, word):
+    return lemma
 
 
-def _main_reading(node):
-    """The first surviving reading with a dependency label, else the first."""
-    alive = [r for r in node.readings if not r.discarded]
-    with_label = [r for r in alive if " >" in r.features]
-    readings = with_label or alive or node.readings
-    return readings[0]
-
-
-def _nodes(tokens):
-    """id -> (node, FORM) for all tokens and subtokens that have an id."""
-    result = {}
-    for i, token in enumerate(tokens):
-        if token.id is None:
-            continue
-        forms = surface_forms(token)
-        if token.mwe:
-            forms[0] = " ".join([forms[0]] + [t.word for t in
-                                              tokens[i + 1:i + token.mwe]])
-        for node, form in zip([token] + token.subtokens, forms):
-            result[node.id] = (node, form)
-    return result
-
-
-def _sentence_rows(nodes, members):
-    """Rows of one sentence as lists, ids and heads renumbered from 1."""
-    position = {old: new for new, old in enumerate(members, 1)}
-    rows, copula_hosts = [], []
-    for old in members:
-        node, form = nodes[old]
-        reading = _main_reading(node)
-        morph, lemma = reading.features, reading.lemma
-        relation = node.label or "--"
-        head = position.get(node.head, 0)
-        is_copula = ("Cop" in morph and lemma != _COPULA
-                     and "Conj-I" not in morph)
-        host, clitic = split_clitic(form, is_copula)
-        number = position[old]
-        rows.append([number, head, host, lemma, ud_pos(morph, relation), morph,
-                     ud_features(morph, lemma), relation, False])
-        if clitic:
-            clitic_form, clitic_lemma, clitic_morph = clitic
-            copula_hosts.append(number)
-            rows.append([number, number, clitic_form, clitic_lemma,
-                         ud_pos(clitic_morph, "cop"), clitic_morph,
-                         ud_features(clitic_morph, clitic_lemma), "cop", True])
-    # make room for the split off copulas, from the end of the sentence
-    for host_number in sorted(copula_hosts, reverse=True):
-        for row in rows:
-            if row[0] > host_number or (row[0] == host_number and row[8]):
-                row[0] += 1
-            if row[1] > host_number:
-                row[1] += 1
-    rows.sort(key=lambda row: row[0])
-    return rows
-
-
-def _write_sentence(rows, stream, sentence_id, xpos):
-    text = " ".join(row[2] for row in rows)
-    for old, new in (("_ _", ""), (" _", ""), (" ,", ","), (" .", "."),
-                     (" !", "!"), (" ?", "?"), (" ;", ";"), (" :", ":")):
-        text = text.replace(old, new)
-    stream.write("# sent_id = %s\n# text = %s\n# text-transcription = %s\n"
-                 % (sentence_id, text, transliterate(text)))
-    for i, row in enumerate(rows):
-        number, head, form, lemma, upos, morph, feats, relation, _ = row
-        following = rows[i + 1][2] if i + 1 < len(rows) else ""
-        misc = "LMSeg:" + lemma
-        if following and following[0] in ".:,;?!_":
-            misc += "|SpaceAfter=No"
-        stream.write("\t".join([
-            str(number), form.replace("_", ""), strip_segmentation(lemma, form),
-            upos or "X", _postag(morph) if xpos else "_", feats, str(head),
-            "root" if head == 0 else relation.lower(), "_", misc]) + "\n")
-    stream.write("\n")
+def split_off_clitic(form, morph, lemma):
+    """Enclitic copula, unless this is the copula's own lemma."""
+    is_copula = "Cop" in morph and lemma != _COPULA and "Conj-I" not in morph
+    return split_clitic(form, is_copula)
 
 
 def write_conllu(tokens, stream, document_id=None, xpos=False):
-    """Write tokens parsed with dependencies=True, one tree per sentence.
+    """See conllu.write_conllu; xpos fills the XPOS column as in the treebank.
 
-    Every unattached token or subtoken starts a tree of its own.  sent_id is
-    "w<n>", n counting the words of the text (that of the host for a
-    subtoken, with "-2" etc. if repeated), prefixed by "<document_id>+".  xpos
-    fills the XPOS column as in the treebank; Lisp leaves it "_" for text
-    that has no stored annotation.
+    Lisp leaves it "_" for text that has no stored annotation.
     """
-    nodes = _nodes(tokens)
-    children = {}
-    for number, (node, _) in nodes.items():
-        if node.head != -1:
-            children.setdefault(node.head, []).append(number)
-    roots = [(i, node) for i, token in enumerate(tokens) if token.id is not None
-             for node in [token] + token.subtokens if node.head == -1]
-    used = {}
-    for i, root in roots:
-        members, todo = [], [root.id]
-        while todo:
-            number = todo.pop()
-            members.append(number)
-            todo += children.get(number, [])
-        sentence_id = "w%d" % (i + 1)
-        used[i] = used.get(i, 0) + 1
-        if used[i] > 1:
-            sentence_id += "-%d" % used[i]
-        if document_id:
-            sentence_id = "%s+%s" % (document_id.rsplit("/", 1)[-1], sentence_id)
-        _write_sentence(_sentence_rows(nodes, sorted(members)), stream,
-                        sentence_id, xpos)
+    conllu.write_conllu(tokens, stream, sys.modules[__name__], document_id, xpos)
