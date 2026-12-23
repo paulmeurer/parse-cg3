@@ -23,10 +23,6 @@ Differences from the Lisp system:
  - CoNLL-U output is in conllu_kat.py;
  - the guess tables of the two-pass file parser are not supported (nor in
    lookup_kat.py);
- - the Lisp code takes the features of a disambiguated reading from the 4th
-   tag on, which loses the part of speech unless the gnc system supplies
-   a "<lemma:n>" frequency tag at the 3rd.  Here the features always start
-   at the first tag after [n];
  - is-quote-verb, which gnc overrides to keep a sentence going after a dash
    before a quotation verb, is not ported: standalone Lisp does not have it.
 """

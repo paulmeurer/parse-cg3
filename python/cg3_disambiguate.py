@@ -206,9 +206,10 @@ def _reading_number(tags):
 def _feature_start(tags):
     """Index of the first feature in a reading's tags.
 
-    After wordform, baseform and [n].  A "<lemma:n>" frequency tag may come
-    first (lemma-unique-frequency in Lisp); the Lisp code assumes that it is
-    there, and loses the part of speech where it is not.
+    After wordform, baseform and [n], and after a "<lemma:n>" frequency tag
+    if there is one (lemma-unique-frequency in Lisp, which gnc overrides);
+    reading-feature-start in cg3-disambiguate.lisp does the same.  Older
+    Lisp code assumed the tag and lost the part of speech without it.
     """
     if len(tags) > 3 and tags[3].startswith("<lemma:"):
         return 4

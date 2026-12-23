@@ -689,6 +689,19 @@
 ;; Returns (values added-p added-count) when ADDCOHORT created new
 ;; subtokens (e.g. splitting an enclitic copula).
 
+;; Index of the first feature tag of a reading: after wordform, baseform
+;; and the [n] tag, and after a <lemma:n> frequency tag if there is one.
+;; The frequency tag is only there when lemma-unique-frequency (overridden
+;; by gnc) returns a number, and never for tmesis segments; a fixed offset
+;; of 4 lost the first feature, normally the part of speech, without it.
+(defun reading-feature-start (reading)
+  (if (and (> (cg3-reading-numtags reading) 3)
+           (let ((tag (cg3-tag-gettext-u8 (cg3-reading-gettag reading 3))))
+             (and (> (length tag) 7)
+                  (string= "<lemma:" tag :end2 7))))
+      4
+      3))
+
 (defun msa-set-disambiguation (word cohort morphology language guess-table)
   (let* ((added nil)
          (added-count 0)
@@ -737,7 +750,7 @@
                       (when rlist ;; NIL should not happen!
 		        (setf (cadr rlist)
 			      (format nil "~{~a~^ ~}"
-                                      (loop for i from 4 ;; 3 ;; 4
+                                      (loop for i from (reading-feature-start reading)
                                             below (cg3-reading-numtags reading)
                                             for tag = (cg3-tag-gettext-u8 (cg3-reading-gettag reading i)) 
 		                            collect tag
@@ -748,7 +761,8 @@
                         (let* ((word (subseq word 2 (- (length word) 2)))
                                (lemma (cg3-tag-gettext-u8 (cg3-reading-gettag reading 1)))
                                (lemma (subseq lemma 1 (1- (length lemma))))
-                               (pos (cg3-tag-gettext-u8 (cg3-reading-gettag reading 4)))
+                               (pos (cg3-tag-gettext-u8
+                                     (cg3-reading-gettag reading (reading-feature-start reading))))
                                (amb-table (car guess-table))
                                (unamb-table (cdr guess-table))
                                )
@@ -766,7 +780,7 @@
                                    (format nil "~a	~{~a~^ ~}"
                                            word
                                            ;; numreadings
-                                           (loop for i from 4
+                                           (loop for i from (reading-feature-start reading)
                                                  below (cg3-reading-numtags reading)
                                                  for tag = (cg3-tag-gettext-u8 (cg3-reading-gettag reading i))
                                                  until (eq (char tag 0) #\>)
