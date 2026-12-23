@@ -23,13 +23,18 @@ Requires Clozure CCL 1.13, CG-3 (`vislcg3` on the PATH and its library), and Xer
 
 | Data | Location |
 |---|---|
-| Georgian transducers, foma | `regex/kat/` here (untracked, large) |
-| Abkhaz transducers, foma (Python port) | `regex/abk/` here (untracked, large) |
+| Georgian transducers, foma | `regex/kat/` here (not in git, see below) |
+| Abkhaz transducers, foma (Python port) | `regex/abk/` here (not in git, see below) |
 | Georgian transducers, Xerox | `projects:georgian-morph;regex;` |
 | Abkhaz transducers, Xerox, and tokenizer | `projects:abnc;` |
 | Abkhaz feature order | `sorted-features-abk.txt` |
 | UD feature maps | `feature-names-kat.tsv`, `feature-names-abk.tsv` |
 | Tmesis particles, suppressed features (optional) | `projects:gnc;` |
+
+The foma transducers (`regex/kat/`, `regex/abk/`) are not in the git repository because of their size (several GB). Fetch and unpack them:
+
+- Georgian, into `regex/kat/`: https://clarino.uib.no/iness/resources/misc/georgian-morph-foma.tar.gz
+- Abkhaz, into `regex/abk/`: https://clarino.uib.no/iness/resources/misc/abkhaz-morph-foma.tar.gz
 
 ## Usage
 
